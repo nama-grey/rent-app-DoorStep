@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1F3D2B">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>Manage Units · Rent to Zambia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page">
+    <div id="content">
+      <div class="loading"><span class="spinner"></span>Loading...</div>
+    </div>
+
+    <div id="manage" hidden>
+      <!-- Which property (only shown if you have more than one) -->
+      <div class="field" id="property-picker">
+        <label for="property">Property</label>
+        <select id="property"></select>
+      </div>
+
+      <!-- Big name + house drawing, like the front of a rent book -->
+      <div class="hero-art" id="prop-hero">
+        <p class="label-mono" id="prop-count"></p>
+        <h1 class="headline" id="prop-title"></h1>
+        <p class="muted small" id="prop-sub" style="width:55%;margin:10px 0 0"></p>
+      </div>
+
+      <!-- Green strip: occupied, rent per month, next lease end -->
+      <section class="panel stat-strip" aria-label="Property summary">
+        <div><strong id="stat-occupied">—</strong><span>occupied</span></div>
+        <div><strong id="stat-rent">—</strong><span>rent per month</span></div>
+        <div><strong id="stat-next">—</strong><span>next lease ends</span></div>
+      </section>
+
+      <section aria-labelledby="unitshead">
+        <div class="card-row">
+          <h2 id="unitshead" style="margin:0">Units</h2>
+          <a href="#unit-form" class="btn btn-primary btn-small">+ Add unit</a>
+        </div>
+        <ul class="ledger" id="unit-list"></ul>
+      </section>
+
+      <h2>Add a unit</h2>
+      <form id="unit-form" class="card" novalidate>
+        <div class="two-cols">
+          <div class="field">
+            <label for="unit-name">Unit name</label>
+            <input id="unit-name" maxlength="40" placeholder="e.g. Flat 3">
+            <p class="error"></p>
+          </div>
+          <div class="field">
+            <label for="unit-rent">Rent (K/month)</label>
+            <input id="unit-rent" type="number" inputmode="decimal" min="0" step="0.01" placeholder="2500">
+            <p class="error"></p>
+          </div>
+        </div>
+        <div class="form-actions" style="margin-top:4px">
+          <button class="btn btn-primary" type="submit">Add unit</button>
+        </div>
+      </form>
+
+      <button class="btn btn-danger no-print" id="delete-property" type="button" hidden>Delete this property</button>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ledger.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pages/units.js"></script>
+</body>
+</html>

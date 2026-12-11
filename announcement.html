@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1F3D2B">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>Send Announcement · Rent to Zambia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page">
+    <form id="announce-form" class="card" novalidate>
+      <div class="field">
+        <label for="to">Send to</label>
+        <select id="to"></select>
+        <p class="hint" id="recipients-hint"></p>
+        <p class="error"></p>
+      </div>
+      <div class="field">
+        <label for="title">Title</label>
+        <input id="title" maxlength="80" placeholder="e.g. Water off on Saturday">
+        <p class="error"></p>
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" maxlength="600" placeholder="Write your message to tenants..."></textarea>
+        <p class="hint"><span id="count">0</span>/600 characters</p>
+        <p class="error"></p>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save &amp; share</button>
+      </div>
+    </form>
+
+    <!-- Phone numbers to send to, shown after saving -->
+    <div id="recipients"></div>
+
+    <h2>Sent announcements</h2>
+    <div id="history"><div class="loading"><span class="spinner"></span>Loading...</div></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ledger.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pages/announcement.js"></script>
+</body>
+</html>

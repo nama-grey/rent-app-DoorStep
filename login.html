@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1F3D2B">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Sign in · Rent to Zambia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page landing">
+    <!-- ===== Hero: the front cover of the rent book ===== -->
+    <header class="brand">
+      <svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#C8462E" stroke-width="2.5"/><path d="M10 20 L18 12 L26 20 L26 26 L10 26 Z" fill="none" stroke="#1F3D2B" stroke-width="2.5" stroke-linejoin="round"/></svg>
+      <span>Rent to Zambia</span>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="label-mono">No. 0001 · The rent book for landlords with 1–10 units</p>
+      <h1 id="hero-title">
+        <span class="hero-rent">RENT</span>
+        <span class="hero-tag">kept on the books, <em>every kwacha.</em></span>
+      </h1>
+
+      <!-- House drawing with a receipt slip pinned on it -->
+      <div class="hero-pic" id="hero-house">
+        <div class="hero-slip" id="hero-slip">
+          <div class="perf-t slip">
+            <div class="slip-head"><span>RECEIPT</span><span>No. 0142</span></div>
+            <div class="rule"></div>
+            <div class="line"><span>Tenant</span><span>M. Banda</span></div>
+            <div class="line"><span>Unit</span><span>Flat 3</span></div>
+            <div class="line"><span>Month</span><span>Dec 2026</span></div>
+            <div class="rule"></div>
+            <div class="paid-big"><span>Paid</span><strong>K2,500</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="hero-intro">Units, tenants, payments and receipts in one rent book on your phone. Know who has paid, who owes and when each lease ends, without the exercise book.</p>
+      <div class="hero-ctas">
+        <a href="#auth-box" class="btn btn-primary" id="start-btn">Start your rent book</a>
+        <a href="#auth-box" id="signin-link" class="hero-link">I already have one · Sign in →</a>
+      </div>
+    </section>
+
+    <ul class="feature-strip" aria-label="What it does">
+      <li>✓ Properties &amp; units</li>
+      <li>✓ Record payments</li>
+      <li>✓ Printable receipts</li>
+      <li>✓ Lease reminders</li>
+      <li>✓ Repairs</li>
+    </ul>
+
+    <!-- Shown only in demo mode -->
+    <div id="demo-box" class="card" hidden>
+      <p class="card-title">Demo mode</p>
+      <p class="card-sub">Supabase isn't connected yet (js/config.js is empty), so the app uses fake data saved on this device.</p>
+      <div class="form-actions"><a class="btn btn-primary" href="index.html">Open the demo</a></div>
+    </div>
+
+    <div id="auth-box" hidden>
+      <!-- Switch between "Sign in" and "Create account" -->
+      <div class="tabs" role="tablist">
+        <button type="button" id="tab-signin" class="active" role="tab">Sign in</button>
+        <button type="button" id="tab-signup" role="tab">Create account</button>
+      </div>
+
+      <!-- novalidate = turn off the browser's own pop-ups; we show our own clearer messages -->
+      <form id="auth-form" class="card" novalidate>
+        <!-- Only for new accounts -->
+        <div class="signup-only" hidden>
+          <div class="field">
+            <label for="full_name">Your full name</label>
+            <input id="full_name" name="full_name" autocomplete="name" maxlength="80">
+            <p class="error"></p>
+          </div>
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0977 123 456">
+            <p class="hint">Printed on your tenants' receipts.</p>
+            <p class="error"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+          <p class="error"></p>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password">
+          <p class="hint signup-only" hidden>At least 8 characters. Use letters and numbers.</p>
+          <p class="error"></p>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="submit-btn">Sign in</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ledger.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pages/login.js"></script>
+</body>
+</html>

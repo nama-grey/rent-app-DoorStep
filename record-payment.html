@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1F3D2B">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>Record Payment · Rent to Zambia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<!-- page-dark = the green "desk" background from the design -->
+<body class="page-dark">
+  <main class="page">
+    <div id="empty" hidden></div>
+
+    <form id="payment-form" novalidate hidden>
+      <div class="slip-stack">
+        <div class="slip-wrap"><div class="perf-t"><div class="perf-b slip" style="display:flex;flex-direction:column;gap:6px">
+          <div class="slip-head"><span>RECEIPT</span><span id="slip-date">NEW</span></div>
+
+          <!-- The amount, written big like on a real receipt -->
+          <div class="field" style="border-top:1px dashed #9AA89C;padding-top:14px">
+            <label for="amount">Amount received</label>
+            <div class="amount-field">
+              <span>K</span>
+              <input id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+            </div>
+            <p class="error"></p>
+          </div>
+
+          <div class="field">
+            <label for="lease">From tenant</label>
+            <select id="lease"></select>
+            <p class="error"></p>
+          </div>
+
+          <!-- Shows how much the tenant owes once chosen -->
+          <p id="balance-box" class="small" hidden style="margin:-8px 0 12px;font-family:var(--sans)"></p>
+
+          <div class="field">
+            <label for="paid_on">Date paid</label>
+            <input id="paid_on" type="date">
+            <p class="error"></p>
+          </div>
+
+          <fieldset class="field" style="border:0;padding:0;margin:0 0 18px">
+            <legend>Paid with</legend>
+            <div class="chips" id="method">
+              <label><input type="radio" name="method" value="cash"><span>Cash</span></label>
+              <label><input type="radio" name="method" value="airtel_money"><span>Airtel Money</span></label>
+              <label><input type="radio" name="method" value="mtn_momo"><span>MTN MoMo</span></label>
+              <label><input type="radio" name="method" value="zamtel_kwacha"><span>Zamtel Kwacha</span></label>
+              <label style="grid-column:1/-1"><input type="radio" name="method" value="bank"><span>Bank transfer</span></label>
+            </div>
+            <p class="error"></p>
+          </fieldset>
+
+          <div class="field" id="reference-field" hidden>
+            <label for="reference">Transaction ref</label>
+            <input id="reference" maxlength="60" autocomplete="off" placeholder="e.g. PP261210.1432.A12345">
+            <p class="hint">From the SMS or bank slip. Helps you match your statement.</p>
+            <p class="error"></p>
+          </div>
+          <div class="field">
+            <label for="note">Note <span class="optional">(optional)</span></label>
+            <input id="note" maxlength="200" placeholder="e.g. Rent for December">
+            <p class="error"></p>
+          </div>
+
+          <div class="after-line"><span>Balance after this</span><strong id="after">—</strong></div>
+        </div></div></div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Issue receipt</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ledger.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pages/record-payment.js"></script>
+</body>
+</html>

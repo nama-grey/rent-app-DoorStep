@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1F3D2B">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>Add Property · Rent to Zambia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page">
+    <form id="property-form" class="card" novalidate>
+      <div class="field">
+        <label for="name">Property name</label>
+        <input id="name" name="name" maxlength="80" placeholder="e.g. Kansenshi Flats">
+        <p class="error"></p>
+      </div>
+      <div class="field">
+        <label for="address">Address <span class="optional">(optional)</span></label>
+        <input id="address" name="address" maxlength="150" placeholder="e.g. Plot 12, Kanyanta Road">
+        <p class="error"></p>
+      </div>
+      <div class="field">
+        <label for="town">Town</label>
+        <!-- list="towns" gives suggestions but still allows any town -->
+        <input id="town" name="town" list="towns" maxlength="60" placeholder="e.g. Ndola">
+        <datalist id="towns">
+          <option value="Ndola"><option value="Kitwe"><option value="Lusaka"><option value="Chingola">
+          <option value="Mufulira"><option value="Luanshya"><option value="Kabwe"><option value="Livingstone">
+          <option value="Chipata"><option value="Kasama"><option value="Solwezi"><option value="Mansa">
+        </datalist>
+        <p class="error"></p>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save property</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ledger.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pages/add-property.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1F3D2B">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Rent to Zambia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page">
+    <!-- Green header: greeting, this month's collected amount -->
+    <header class="home-head">
+      <svg class="hills" aria-hidden="true" viewBox="0 0 390 268" preserveAspectRatio="xMaxYMax slice">
+        <circle cx="318" cy="92" r="52" fill="#B8692E"/>
+        <path d="M0 236 L0 206 L30 188 L60 206 L60 220 L96 220 L96 194 L140 168 L184 194 L184 216 L214 216 L214 200 L246 182 L278 200 L278 222 L300 222 L300 190 L340 166 L380 190 L380 214 L390 214 L390 268 L0 268 Z" fill="#2C5239"/>
+      </svg>
+      <div class="card-row">
+        <p class="greet" id="greeting">Muli shani</p>
+        <a href="#alerts" class="icon-btn" id="bell" aria-label="Alerts" style="color:#F7F1E3"></a>
+      </div>
+      <p class="label-mono" id="month-label">COLLECTED THIS MONTH</p>
+      <p class="big-number" id="collected">—</p>
+    </header>
+
+    <!-- The rent book card: progress and who has paid -->
+    <section class="summary" aria-label="This month's rent book">
+      <div class="meta"><span id="expected">of — expected</span><span id="percent">0%</span></div>
+      <div class="segments" id="segments" aria-hidden="true"></div>
+      <div class="counts">
+        <div><strong id="count-paid">—</strong>paid up</div>
+        <div class="due"><strong id="count-due">—</strong>due</div>
+        <div class="late"><strong id="count-overdue">—</strong>overdue</div>
+      </div>
+    </section>
+
+    <div id="demo-slot"></div>
+
+    <!-- Alert banners (overdue rent, expiring leases, urgent repairs) are added here -->
+    <div id="alerts"></div>
+
+    <nav class="quick-grid" aria-label="Quick actions" id="quick-grid"></nav>
+
+    <section aria-labelledby="duehead" style="margin-top:22px">
+      <div class="card-row">
+        <h2 id="duehead" style="margin:0">Still to collect</h2>
+        <a href="tenants.html" style="font-size:13px;font-weight:700;padding:8px 0">See all</a>
+      </div>
+      <ul class="ledger" id="owing"><li class="muted">Loading...</li></ul>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ledger.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pages/home.js"></script>
+</body>
+</html>

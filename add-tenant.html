@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1F3D2B">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>Add Tenant · Rent to Zambia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page">
+    <div id="no-units" hidden></div>
+
+    <form id="tenant-form" novalidate hidden>
+      <h2>Tenant details</h2>
+      <div class="card">
+        <div class="field">
+          <label for="full_name">Full name</label>
+          <input id="full_name" maxlength="80" autocomplete="off" placeholder="e.g. Mwila Banda">
+          <p class="error"></p>
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" type="tel" inputmode="tel" placeholder="0977 123 456">
+          <p class="error"></p>
+        </div>
+        <div class="field">
+          <label for="nrc">NRC number <span class="optional">(optional)</span></label>
+          <input id="nrc" maxlength="20" placeholder="123456/10/1">
+          <p class="error"></p>
+        </div>
+      </div>
+
+      <h2>Lease</h2>
+      <div class="card">
+        <div class="field">
+          <label for="unit">Unit</label>
+          <select id="unit"></select>
+          <p class="hint">Only empty units are listed.</p>
+          <p class="error"></p>
+        </div>
+        <div class="field">
+          <label for="rent">Monthly rent (K)</label>
+          <input id="rent" type="number" inputmode="decimal" min="0" step="0.01" placeholder="2500">
+          <p class="error"></p>
+        </div>
+        <div class="two-cols">
+          <div class="field">
+            <label for="start">Start date</label>
+            <input id="start" type="date">
+            <p class="error"></p>
+          </div>
+          <div class="field">
+            <label for="end">End date <span class="optional">(optional)</span></label>
+            <input id="end" type="date">
+            <p class="error"></p>
+          </div>
+        </div>
+        <p class="hint" style="margin-top:-8px">Rent is charged on the start date, then on the same day every month.</p>
+        <div class="field" style="margin-top:16px">
+          <label for="deposit">Deposit paid (K) <span class="optional">(optional)</span></label>
+          <input id="deposit" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0">
+          <p class="error"></p>
+        </div>
+        <div class="field">
+          <label for="notes">Notes <span class="optional">(optional)</span></label>
+          <textarea id="notes" maxlength="500"></textarea>
+          <p class="error"></p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save tenant</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ledger.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pages/add-tenant.js"></script>
+</body>
+</html>

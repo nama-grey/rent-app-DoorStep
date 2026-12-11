@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1F3D2B">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>New Repair · Rent to Zambia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page">
+    <div id="empty" hidden></div>
+    <form id="repair-form" class="card" novalidate hidden>
+      <div class="field">
+        <label for="unit">Unit</label>
+        <select id="unit"></select>
+        <p class="hint" id="tenant-hint"></p>
+        <p class="error"></p>
+      </div>
+      <div class="field">
+        <label for="title">What is the problem?</label>
+        <input id="title" maxlength="80" placeholder="e.g. Leaking kitchen tap">
+        <p class="error"></p>
+      </div>
+      <div class="field">
+        <label for="description">Details <span class="optional">(optional)</span></label>
+        <textarea id="description" maxlength="500" placeholder="Where exactly, since when..."></textarea>
+        <p class="error"></p>
+      </div>
+      <div class="field">
+        <label id="priority-label">Priority</label>
+        <div class="chips" role="radiogroup" aria-labelledby="priority-label">
+          <label><input type="radio" name="priority" value="low"><span>Low</span></label>
+          <label><input type="radio" name="priority" value="normal" checked><span>Normal</span></label>
+          <label><input type="radio" name="priority" value="urgent"><span>Urgent</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="photo">Photo from tenant <span class="optional">(optional)</span></label>
+        <!-- accept="image/*" = photos only. Phones offer "Camera" or "Gallery"
+             (tenants often send the photo by WhatsApp, so the gallery matters). -->
+        <input id="photo" type="file" accept="image/*">
+        <p class="hint">Photos are made smaller before upload to save data.</p>
+        <p class="error"></p>
+        <img id="preview" class="photo-preview" alt="Photo preview" hidden>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save repair request</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ledger.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pages/add-repair.js"></script>
+</body>
+</html>
