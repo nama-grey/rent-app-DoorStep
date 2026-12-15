@@ -23,6 +23,8 @@ Everything on the Today screen is editable from the app; tap **Edit** on a card 
 - **Me**: name, place, rhythm and free-time lists.
 - **Deadlines**: a due date (and optional time) with a countdown. They show on Today, on the week calendar and on their own tab.
 - **Reminders** (phone notifications): events (at the start or 5 min to 2 h before), timed tasks, habits (daily at a set time, skipped once ticked), water (every N hours), and deadlines (7/3/1 days before, on the day, at the due time). Turn them all on or off, and check status, in Me → Reminders.
+- **App lock & Logins dashboard** (Me → Logins): a 4–6 digit PIN, optional fingerprint unlock and auto-lock timing. The dashboard shows previous login, logins and failed tries over 7 days, a 14-day chart and the recent activity list. Five wrong PINs lock the pad for 30 s, and the wait doubles after each further five.
+- **Intro**: the red line comes in from the left, the D-line from the right, and they meet in the middle. Tap to skip. Turn it off in Me → Intro.
 - **Hide cards** you don't use: "Hide this card" in its editor, or Me → Today screen.
 
 ## How reminders work
@@ -32,6 +34,16 @@ The page works out every reminder for the next 14 days (deadlines: all of them) 
 per reminder, up to 300. `BootReceiver` sets them again after a reboot or update. Repeating reminders
 are worked out again each time the app opens, so open it at least once every two weeks.
 Android 13+ asks for notification permission the first time a reminder is turned on.
+
+## Privacy & legal notes
+
+- All data stays on the phone. The app has no `INTERNET` permission, no accounts, no analytics and no ads.
+- The PIN is stored as a salted, iterated SHA-256 hash, never in plain form. The lock doesn't encrypt the data itself.
+- Fingerprint unlock uses Android's `BiometricPrompt`. The app only learns success or failure and never receives biometric data.
+- The login history stores only times and outcomes. It takes no photos and records no location or identity.
+- While the lock is on, notifications show only "Deadline reminder" on the lock screen.
+- The Manrope font is bundled under the SIL Open Font License 1.1. Its licence is shipped as `assets/fonts/OFL.txt` and linked from Me → Privacy & legal.
+- Before publishing on Google Play: fill in the Data safety form (no data collected or shared), add a privacy policy URL, declare `USE_EXACT_ALARM` (allowed for planner/calendar apps with reminders), and check that the name "Deadline" isn't someone else's trademark.
 
 ## How it's built
 

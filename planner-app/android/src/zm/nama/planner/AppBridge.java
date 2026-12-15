@@ -40,6 +40,25 @@ final class AppBridge {
         act.runOnUiThread(new MainActivity.AskPermission(act));
     }
 
+    /** "ok" when a fingerprint (or other biometric) is set up and usable; Android 10+ only. */
+    @JavascriptInterface
+    @SuppressWarnings("deprecation")
+    public String bioStatus() {
+        if (Build.VERSION.SDK_INT < 29) return "unsupported";
+        android.hardware.biometrics.BiometricManager bm = act.getSystemService(android.hardware.biometrics.BiometricManager.class);
+        if (bm == null) return "none";
+        int r = Build.VERSION.SDK_INT >= 30
+                ? bm.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK)
+                : bm.canAuthenticate();
+        return r == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS ? "ok" : "none";
+    }
+
+    /** Shows Android's own fingerprint prompt; the result comes back as window.onBio('ok'|'fail'|'cancel'). */
+    @JavascriptInterface
+    public void bioAuth() {
+        act.runOnUiThread(new Bio.Start(act));
+    }
+
     @JavascriptInterface
     public boolean exact() {
         if (Build.VERSION.SDK_INT < 31) return true;

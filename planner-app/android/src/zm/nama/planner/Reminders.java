@@ -82,7 +82,8 @@ final class Reminders {
                 .putExtra("title", o.optString("title", "Deadline"))
                 .putExtra("body", o.optString("body", ""))
                 .putExtra("view", o.optString("view", "today"))
-                .putExtra("at", o.optLong("at"));
+                .putExtra("at", o.optLong("at"))
+                .putExtra("priv", o.optInt("priv") == 1);
         return PendingIntent.getBroadcast(c, id, in,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
@@ -106,6 +107,12 @@ final class Reminders {
 
     @SuppressWarnings("deprecation")
     static void show(Context c, int id, String title, String body, String view, long when) {
+        show(c, id, title, body, view, when, false);
+    }
+
+    /** priv: the app lock is on, so the lock screen shows only a generic line, not the details. */
+    @SuppressWarnings("deprecation")
+    static void show(Context c, int id, String title, String body, String view, long when, boolean priv) {
         ensureChannel(c);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
@@ -126,6 +133,13 @@ final class Reminders {
                 .setShowWhen(true)
                 .setWhen(when > 0 ? when : System.currentTimeMillis())
                 .setContentIntent(pi);
+        if (priv) {
+            Notification.Builder pub = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
+            pub.setSmallIcon(R.drawable.ic_notif).setContentTitle("Deadline reminder")
+                    .setContentText("Unlock to see it").setColor(0xFF2E3034);
+            b.setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(pub.build());
+        }
         nm.notify(id, b.build());
     }
 }

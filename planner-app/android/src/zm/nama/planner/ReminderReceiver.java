@@ -10,6 +10,6 @@ public class ReminderReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent in) {
         if (!Reminders.ACTION_FIRE.equals(in.getAction())) return;
         Reminders.show(c, in.getIntExtra("id", 2), in.getStringExtra("title"), in.getStringExtra("body"),
-                in.getStringExtra("view"), in.getLongExtra("at", 0));
+                in.getStringExtra("view"), in.getLongExtra("at", 0), in.getBooleanExtra("priv", false));
     }
 }

@@ -91,6 +91,10 @@ public class MainActivity extends Activity {
         }
     }
 
+    void js(String code) {
+        web.evaluateJavascript(code, null);
+    }
+
     void notifyPermissionChanged() {
         web.evaluateJavascript("window.onNotifPermission&&window.onNotifPermission()", null);
     }

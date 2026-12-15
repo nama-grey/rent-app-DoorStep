@@ -8,7 +8,7 @@
 <title>Deadline</title>
 <style>
 @font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin.woff2) format('woff2')}
-:root{color-scheme:light dark;--bg:light-dark(#d9dadd,#141517);--bg2:light-dark(#c4c6ca,#2a2c30);--glass:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.055));--glass2:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.1));--line:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1));--ink:light-dark(#1c1d20,#eceef1);--mute:light-dark(#62656b,#9a9da4);--acc:light-dark(#2e3034,#f4f5f7);--acc-ink:light-dark(#fff,#151619);--chip:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));--sheet:light-dark(#eceef0,#1c1d20);--bad:light-dark(#b3261e,#f2b8b5)}
+:root{color-scheme:light dark;--bg:light-dark(#d9dadd,#141517);--bg2:light-dark(#c4c6ca,#2a2c30);--glass:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.055));--glass2:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.1));--line:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1));--ink:light-dark(#1c1d20,#eceef1);--mute:light-dark(#62656b,#9a9da4);--acc:light-dark(#2e3034,#f4f5f7);--acc-ink:light-dark(#fff,#151619);--chip:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));--sheet:light-dark(#eceef0,#1c1d20);--bad:light-dark(#b3261e,#f2b8b5);--red:light-dark(#c0392b,#e5534b)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(60vw 50vh at 85% 0%,var(--bg2),transparent 70%),radial-gradient(50vw 50vh at 0% 100%,var(--bg2),transparent 70%),var(--bg);background-attachment:fixed}
 h1,h2,h3{margin:0;line-height:1.1;font-weight:700}
@@ -105,10 +105,61 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(3px)}
 .wkh a{display:block;font-size:11px;color:var(--mute);text-decoration:none;font-weight:700;margin-top:4px}
 details.done summary{cursor:pointer;color:var(--mute);font-weight:700;padding:10px 0;min-height:44px}
 .rmstat{padding:12px 14px;border-radius:16px;background:var(--chip);margin:0 0 12px}
+/* intro */
+#intro{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;transition:opacity .35s}
+#intro.out{opacity:0;pointer-events:none}
+#intro svg{width:min(100vw,560px);height:auto;overflow:visible}
+#intro .iword{position:absolute;left:0;right:0;top:calc(50% + min(26vw,150px));text-align:center;font-weight:800;font-size:22px;letter-spacing:.32em;text-transform:uppercase;opacity:0;transition:opacity .5s}
+#intro.word .iword{opacity:1}
+/* lock */
+html.locked .app{visibility:hidden}
+#lock{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center}
+#lock .lmark{width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,#f2f3f5,#8c8f95);display:grid;place-items:center;color:#1c1d20;font-weight:800;font-size:28px;position:relative;margin-bottom:16px}
+#lock .lmark::after{content:"";position:absolute;left:16px;right:16px;bottom:10px;height:3px;border-radius:2px;background:var(--red)}
+#lock h2{font-size:26px;margin:0 0 6px}
+.dots{display:flex;gap:14px;justify-content:center;margin:22px 0 8px;min-height:18px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mute)}
+.dots i.on{background:var(--ink);border-color:var(--ink)}
+.dots i.opt{border-style:dashed;opacity:.6}
+.dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center;margin-top:14px}
+.keys button{width:76px;height:76px;border-radius:50%;font-size:28px;font-weight:600;padding:0;background:var(--glass2);border:1px solid var(--line)}
+.keys button.k0{background:transparent;border:0;font-size:22px}
+.keys button:disabled{opacity:.35}
+.lerr{color:var(--bad);font-size:15px;min-height:22px;margin:4px 0 0;font-weight:600}
+.lfoot{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+/* logins */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--chip);border-radius:20px;padding:14px 16px}
+.tile b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.tile span{font-size:13px;color:var(--mute);font-weight:600}
+.lg{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.lg:first-child{border-top:0}
+.lg .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;background:var(--chip)}
+.lg .ic.bad{background:var(--red);color:#fff}
+.chart rect.hit{fill:transparent;cursor:pointer}
+.legal p{margin:0 0 10px}.legal ul{margin:0 0 10px;padding-left:20px}.legal li{margin-bottom:6px}
 .wkrow{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.4fr);gap:6px;align-items:center;margin-bottom:8px}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true">
+  <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet">
+    <path id="inkD" d="M640 260 L200 260 L140 260 L140 110 L200 110 C245 110 266 140 266 185 C266 230 245 260 200 260" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linejoin="round"/>
+    <path id="redL" d="M-240 284 L262 284" fill="none" stroke="var(--red)" stroke-width="10"/>
+  </svg>
+  <div class="iword">Deadline</div>
+</div>
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT" hidden>
+  <div class="lmark" aria-hidden="true">D</div>
+  <h2 id="lockT"></h2><div class="mute" id="lockSub"></div>
+  <div class="dots" id="lockDots" aria-hidden="true"></div>
+  <p class="lerr" id="lockErr" role="alert"></p>
+  <div class="keys" id="keys"></div>
+  <div class="lfoot" id="lockFoot"></div>
+</div>
 <div class="app">
 <nav class="side card" aria-label="Sections">
   <div class="brand"><div class="logo">D</div><div><b>Deadline</b><div class="mute" id="brandName"></div></div></div>
@@ -244,6 +295,20 @@ details.done summary{cursor:pointer;color:var(--mute);font-weight:700;padding:10
   </div>
 </section>
 
+<!-- LOGINS -->
+<section class="view" id="v-logins">
+  <div class="head"><div><div class="mute"><a href="#me" style="color:inherit">← Me</a> · Who opened Deadline, and when</div><h1>Logins</h1></div><span class="pill" id="lockPill"></span></div>
+  <div class="grid">
+    <article class="card s12"><div class="tiles" id="tiles"></div></article>
+    <article class="card s8 chart"><div class="ct"><h3>Last 14 days</h3>
+      <div class="row" style="gap:12px"><span class="mute" style="display:inline-flex;gap:6px;align-items:center"><i style="width:12px;height:12px;border-radius:3px;background:var(--ink)"></i>Logins</span><span class="mute" style="display:inline-flex;gap:6px;align-items:center"><i style="width:12px;height:12px;border-radius:3px;background:var(--red)"></i>✕ Failed</span></div></div>
+      <svg id="lchart" viewBox="0 0 560 190" width="100%" role="img" aria-label="Logins and failed attempts per day, last 14 days"></svg>
+      <p class="mute" id="lread" style="margin:6px 0 0">Tap a day to see its numbers.</p></article>
+    <article class="card s4"><div class="ct"><h3>App lock</h3></div><div id="lockSet"></div></article>
+    <article class="card s12"><div class="ct"><h3>Recent activity</h3><button class="edit" id="clearLog">Clear history</button></div><div id="loglist"></div></article>
+  </div>
+</section>
+
 <!-- ME -->
 <section class="view" id="v-me">
   <div class="head"><div><div class="mute" id="mePlace"></div><h1 id="meName"></h1></div><button class="edit" data-edit="profile">Edit name</button></div>
@@ -254,6 +319,11 @@ details.done summary{cursor:pointer;color:var(--mute);font-weight:700;padding:10
       <label class="fld" style="margin-top:8px"><span>Default reminder for new events</span><select class="in" id="rmDef" style="max-width:320px"></select></label>
       <p class="mute" style="margin:0">Repeating reminders are set two weeks ahead each time you open Deadline. Open it at least once every two weeks to keep them going.</p>
     </article>
+    <article class="card s6"><div class="ct"><h3>Logins & app lock</h3><a class="edit" href="#logins" style="text-decoration:none;display:inline-flex;align-items:center">Dashboard</a></div>
+      <div id="meLock"></div></article>
+    <article class="card s6"><div class="ct"><h3>Intro</h3></div>
+      <label class="check plain"><input type="checkbox" id="introOn"><span>Play the D intro when Deadline opens</span></label>
+      <button type="button" id="introReplay" style="margin-top:8px">Play it now</button></article>
     <article class="card s6"><div class="ct"><h3>Rhythm</h3><button class="edit" data-edit="rhythm">Edit</button></div>
       <div id="rhythm"></div></article>
     <article class="card s6"><div class="ct"><h3>Free time</h3><button class="edit" data-edit="fun">Edit</button></div>
@@ -261,6 +331,17 @@ details.done summary{cursor:pointer;color:var(--mute);font-weight:700;padding:10
     <article class="card s6"><div class="ct"><h3>Today screen</h3></div>
       <p class="mute" style="margin-top:0">Turn off the cards you don't use.</p>
       <div id="cardToggles"></div></article>
+    <article class="card s12 legal"><div class="ct"><h3>Privacy & legal</h3></div>
+      <p><b>Everything in Deadline stays on this phone.</b> The app has no internet permission, no accounts, no ads and no tracking. It sends nothing to anyone, including the person who made it.</p>
+      <ul>
+        <li><b>PIN:</b> stored only as a salted, scrambled code (SHA-256), never as the digits.</li>
+        <li><b>Fingerprint:</b> checked by Android itself. Deadline never sees or stores your fingerprint; Android only answers yes or no.</li>
+        <li><b>Login history:</b> records only the time and whether an unlock worked. No photos, location or identity of whoever tried. You can clear it at any time.</li>
+        <li><b>Notifications:</b> while the app lock is on, reminders show only "Deadline reminder" on the lock screen. The details appear once the phone is unlocked.</li>
+        <li><b>What the lock does not do:</b> it stops people opening Deadline, but it doesn't encrypt your data. Keep your phone's own screen lock on.</li>
+        <li><b>Font:</b> Manrope © The Manrope Project Authors, used under the SIL Open Font License 1.1 (<a href="fonts/OFL.txt" style="color:inherit">read the licence</a>).</li>
+      </ul>
+      <p class="mute">If you share Deadline with others, each person's data stays on their own phone. You never receive it.</p></article>
     <article class="card s6"><div class="ct"><h3>Reset</h3></div>
       <p class="mute" style="margin-top:0">Clears today's ticks, water, sleep and the counter. Your tasks, schedule and goals stay.</p>
       <button id="resetDay">Reset today</button></article>
@@ -301,7 +382,7 @@ const ALL=[0,1,2,3,4,5,6];
 const DEF={
   name:'Nama',place:'Kansenshi, Ndola',
   cards:{deadlines:1,sleep:1,water:1,workout:1,counter:1,habits:1,strip:1},
-  rmOn:1,rmDefault:'10',waterRm:{on:0,every:2,from:'08:00',to:'20:00'},
+  rmOn:1,rmDefault:'10',intro:1,waterRm:{on:0,every:2,from:'08:00',to:'20:00'},
   sleepGoal:7,waterGoal:6,glassMl:250,medal:5,
   counter:{title:'Reading',tag:'manhwa · manhua',unit:'chapters today',cap:5,note:'Cap 5 a day so study comes first'},
   events:[
@@ -328,6 +409,8 @@ C.cards=Object.assign({},DEF.cards,C.cards);
 C.counter=Object.assign({},DEF.counter,C.counter);
 C.waterRm=Object.assign({},DEF.waterRm,C.waterRm);
 S.deadlines=S.deadlines||[];
+S.sec=Object.assign({on:0,hash:'',salt:'',len:4,bio:0,after:60,fails:0,until:0},S.sec);
+S.logins=S.logins||[];
 const CARDS=[['deadlines','Deadlines'],['sleep','Sleep'],['water','Water'],['workout','Workout'],['counter','Counter (reading)'],['habits','Habits'],['strip','This week']];
 const KINDS=[['study','Study'],['class','Class'],['gym','Training'],['maybe','Maybe (dashed)'],['other','Other']];
 const RM=[['','No reminder'],['0','At the start'],['5','5 min before'],['10','10 min before'],['15','15 min before'],['30','30 min before'],['60','1 hour before'],['120','2 hours before']];
@@ -347,10 +430,12 @@ const eventsOn=d=>C.events.filter(e=>e.d.includes(d)).sort((a,b)=>a.s-b.s);
 const dayData=k=>S.days[k];
 
 /* ---------- nav ---------- */
-const views=['today','week','deadlines','goals','notes','me'];
+const views=['today','week','deadlines','goals','notes','me','logins'];
 function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'today';
   views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
-  document.querySelectorAll('nav.side button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));}
+  const nv=v==='logins'?'me':v;
+  document.querySelectorAll('nav.side button').forEach(b=>b.dataset.v===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(v==='logins')renderLogins();}
 document.querySelectorAll('nav.side button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v;window.scrollTo(0,0)});
 addEventListener('hashchange',show);
 
@@ -666,7 +751,7 @@ function buildReminders(){
       else{const n=+r;when=at(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n),fromHM(x.rmAt||'08:00'));
         body=n===0?`Due today${x.time?' at '+fmt(fromHM(x.time)):''}`:n===1?`Due tomorrow${x.time?' at '+fmt(fromHM(x.time)):''}`:`Due in ${n} days · ${dlWhen(x)}`}
       out.push({k:'d'+x.id+r,at:when,title:'Deadline: '+x.t,body,view:'deadlines'})})});
-  return out.filter(r=>r.at>T+3000).sort((a,b)=>a.at-b.at).slice(0,300).map(r=>({id:h32(r.k+r.at),at:r.at,title:r.title,body:r.body,view:r.view}));
+  return out.filter(r=>r.at>T+3000).sort((a,b)=>a.at-b.at).slice(0,300).map(r=>({id:h32(r.k+r.at),at:r.at,title:r.title,body:r.body,view:r.view,priv:SEC.on?1:0}));
 }
 function syncReminders(){const L=buildReminders();rmCount=L.length;if(APP){try{Android.sync(JSON.stringify(L))}catch(e){}}renderReminders()}
 const perm=()=>{try{return APP?Android.permission():'web'}catch(e){return 'web'}};
@@ -690,8 +775,164 @@ $('rmOn').onchange=e=>{C.rmOn=e.target.checked?1:0;save();renderAll();if(C.rmOn)
 $('rmDef').onchange=e=>{C.rmDefault=e.target.value;save()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncReminders()});
 
-function renderAll(){renderHeader();renderTimeline();renderHabits();renderWorkout();gauge();water();counter();renderWeekStrip();applyCards();renderWeek();renderGoals();renderMe();renderDeadlines();renderReminders()}
-save();renderAll();show();syncReminders();
+/* ---------- app lock + login history ---------- */
+function sha256(str){
+  const bytes=new TextEncoder().encode(str);
+  const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+  const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const l=bytes.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(bytes);m[l]=0x80;
+  const dv=new DataView(m.buffer),bits=l*8;dv.setUint32(n-4,bits>>>0);dv.setUint32(n-8,Math.floor(bits/4294967296));
+  const W=new Uint32Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<n;o+=64){
+    for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(W[i-16]+(r(a,7)^r(a,18)^(a>>>3))+W[i-7]+(r(b,17)^r(b,19)^(b>>>10)))|0}
+    let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+    H[0]+=a;H[1]+=b;H[2]+=c;H[3]+=d;H[4]+=e;H[5]+=f;H[6]+=g;H[7]+=h;
+  }
+  return Array.from(H,x=>x.toString(16).padStart(8,'0')).join('');
+}
+const hashPin=(pin,salt)=>{let h='';for(let i=0;i<2000;i++)h=sha256(salt+'|'+h+'|'+pin);return h};
+const newSalt=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const SEC=S.sec;
+const bioOK=()=>{try{return APP&&!!Android.bioStatus&&Android.bioStatus()==='ok'}catch(e){return false}};
+function logEvent(k,m){S.logins.push({t:Date.now(),k,m:m||''});if(S.logins.length>500)S.logins.splice(0,S.logins.length-500);save();if(location.hash==='#logins')renderLogins();renderMeLock()}
+
+const pad={mode:null,buf:'',first:'',done:null};
+let introPlaying=false,lockTimer=0;
+const PADTXT={unlock:['Welcome back','Enter your PIN'],verify:["Confirm it's you",'Enter your current PIN'],setup1:['Choose a PIN','4 to 6 digits'],setup2:['Enter it again','So we know it\'s right']};
+function openPad(mode,done){pad.mode=mode;pad.buf='';pad.first='';pad.done=done||null;$('lockErr').textContent='';
+  $('lock').hidden=false;document.documentElement.classList.add('locked');renderPad();
+  if((mode==='unlock'||mode==='verify')&&SEC.bio&&bioOK()&&!introPlaying)startBio();}
+function closePad(){pad.mode=null;$('lock').hidden=true;document.documentElement.classList.remove('locked');clearInterval(lockTimer)}
+const lockedOut=()=>SEC.until>Date.now();
+function renderPad(){
+  const m=pad.mode;if(!m)return;
+  $('lockT').textContent=PADTXT[m][0];$('lockSub').textContent=PADTXT[m][1];
+  const setup=m.startsWith('setup'),slots=setup?6:SEC.len;
+  $('lockDots').innerHTML=[...Array(slots)].map((_,i)=>`<i class="${i<pad.buf.length?'on':''}${setup&&i>=4&&i>=pad.buf.length?' opt':''}"></i>`).join('');
+  const out=lockedOut(),bio=(m==='unlock'||m==='verify')&&SEC.bio&&bioOK();
+  $('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-k="${n}"${out?' disabled':''}>${n}</button>`).join('')+
+    (bio?`<button type="button" class="k0" data-k="bio" aria-label="Use fingerprint">☝︎</button>`:`<span></span>`)+
+    `<button type="button" data-k="0"${out?' disabled':''}>0</button><button type="button" class="k0" data-k="del" aria-label="Delete">⌫</button>`;
+  $('lockFoot').innerHTML=m==='unlock'?`<button type="button" class="edit" data-k="forgot">Forgot PIN?</button>`
+    :`<button type="button" data-k="cancel">Cancel</button>`+(m==='setup1'?`<button type="button" class="prim" data-k="next"${pad.buf.length<4?' disabled':''}>Continue</button>`:'');
+  clearInterval(lockTimer);
+  if(out){const tick=()=>{const s=Math.ceil((SEC.until-Date.now())/1000);if(s<=0){clearInterval(lockTimer);$('lockErr').textContent='';renderPad();return}$('lockErr').textContent=`Too many wrong tries. Try again in ${s} s.`};tick();lockTimer=setInterval(tick,1000)}
+}
+function padKey(k){
+  const m=pad.mode;if(!m)return;
+  if(k==='cancel'){closePad();return}
+  if(k==='forgot'){sheet({title:'Forgot your PIN?',body:`<p style="margin-top:0">A PIN can't be recovered. It's only stored on this phone, as a scrambled code.</p><ul style="padding-left:20px"><li>If fingerprint unlock is on, use it, then change your PIN in Me → Logins.</li><li>If not, the only way in is to clear the app's data: phone Settings → Apps → Deadline → Storage → Clear data. <b>This deletes everything in Deadline.</b></li></ul>`});return}
+  if(k==='bio'){startBio();return}
+  if(k==='del'){pad.buf=pad.buf.slice(0,-1);renderPad();return}
+  if(k==='next'){if(pad.buf.length<4){$('lockErr').textContent='Use at least 4 digits.';return}pad.first=pad.buf;pad.buf='';pad.mode='setup2';$('lockErr').textContent='';renderPad();return}
+  if(lockedOut())return;
+  const max=m.startsWith('setup')?6:SEC.len;if(pad.buf.length>=max)return;
+  pad.buf+=k;$('lockErr').textContent='';renderPad();
+  if(m==='setup2'&&pad.buf.length===pad.first.length){
+    if(pad.buf===pad.first){SEC.salt=newSalt();SEC.hash=hashPin(pad.buf,SEC.salt);SEC.len=pad.buf.length;SEC.on=1;SEC.fails=0;SEC.until=0;const d=pad.done;closePad();logEvent('pin-set');syncReminders();if(d)d()}
+    else{pad.mode='setup1';pad.buf='';pad.first='';renderPad();shake();$('lockErr').textContent="Those didn't match. Choose your PIN again."}
+  }else if((m==='unlock'||m==='verify')&&pad.buf.length===SEC.len){
+    if(hashPin(pad.buf,SEC.salt)===SEC.hash){SEC.fails=0;SEC.until=0;const d=pad.done;closePad();if(m==='unlock')logEvent('unlock','pin');else save();if(d)d()}
+    else{SEC.fails++;pad.buf='';logEvent('fail','pin');
+      if(SEC.fails%5===0){SEC.until=Date.now()+30000*2**(SEC.fails/5-1);logEvent('lockout',String(Math.round((SEC.until-Date.now())/1000)))}
+      shake();renderPad();if(!lockedOut()){const left=5-SEC.fails%5;$('lockErr').textContent=`Wrong PIN. ${left} ${left===1?'try':'tries'} before a short lockout.`}}
+  }
+}
+const shake=()=>{const d=$('lockDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')};
+$('lock').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)padKey(b.dataset.k)});
+document.addEventListener('keydown',e=>{if($('lock').hidden||dlg.open)return;if(/^[0-9]$/.test(e.key))padKey(e.key);else if(e.key==='Backspace')padKey('del')});
+function startBio(){if(!bioOK())return;window.onBio=r=>{
+  if(r==='ok'){const m=pad.mode,d=pad.done;SEC.fails=0;SEC.until=0;closePad();if(m==='unlock')logEvent('unlock','fingerprint');else save();if(d)d()}
+  else if(r==='fail')logEvent('fail','fingerprint')};
+  try{Android.bioAuth()}catch(e){}}
+const verify=fn=>SEC.on?openPad('verify',fn):fn();
+
+/* sessions: launch, or coming back after the auto-lock time */
+let hiddenAt=0;
+function sessionStart(){if(SEC.on){if(!pad.mode)openPad('unlock')}else logEvent('open')}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();if(SEC.on&&SEC.after===0&&!pad.mode)openPad('unlock');return}
+  const gone=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;
+  if(SEC.on){if(pad.mode==='unlock'){if(SEC.bio&&bioOK())startBio()}else if(gone>=SEC.after*1000)openPad('unlock')}
+  else if(gone>=300000)logEvent('open');
+});
+
+/* dashboard */
+const LOGTXT={unlock:m=>m==='fingerprint'?'Unlocked with fingerprint':'Unlocked with PIN',fail:m=>m==='fingerprint'?'Fingerprint not recognised':'Wrong PIN',lockout:m=>`Locked out for ${m||30} s after 5 wrong tries`,open:()=>'Opened (no lock)','pin-set':()=>'App lock turned on','pin-change':()=>'PIN changed','lock-off':()=>'App lock turned off','bio-on':()=>'Fingerprint unlock turned on','bio-off':()=>'Fingerprint unlock turned off',cleared:()=>'History cleared'};
+const isIn=x=>x.k==='unlock'||x.k==='open',isBad=x=>x.k==='fail'||x.k==='lockout';
+function when(t){const d=new Date(t),td=sod(),dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()),n=Math.round((td-dd)/864e5),hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  return n===0?`Today ${hm}`:n===1?`Yesterday ${hm}`:`${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} ${hm}`}
+function ago(t){const s=(Date.now()-t)/1000;return s<90?'just now':s<3600?`${Math.round(s/60)} min ago`:s<86400?`${Math.round(s/3600)} h ago`:`${Math.round(s/86400)} d ago`}
+function renderLogins(){
+  const L=S.logins,wk=Date.now()-7*864e5,ins=L.filter(isIn);
+  const prev=ins.length>1?ins[ins.length-2]:null;
+  let run=0;for(let i=0;i<400;i++){const a=new Date(sod().getTime()-i*864e5),b=a.getTime()+864e5;if(ins.some(x=>x.t>=a.getTime()&&x.t<b))run++;else if(i>0)break}
+  $('lockPill').textContent=SEC.on?`Lock on${SEC.bio&&bioOK()?' · PIN + fingerprint':' · PIN'}`:'Lock off';
+  $('tiles').innerHTML=[[prev?ago(prev.t):'–','Previous login'],[L.filter(x=>isIn(x)&&x.t>wk).length,'Logins, last 7 days'],[L.filter(x=>x.k==='fail'&&x.t>wk).length,'Failed tries, last 7 days'],[run,'Days in a row']]
+    .map(t=>`<div class="tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+  // chart: stacked bars per day (logins at the base, failed on top, 2px gap)
+  const days=[...Array(14)].map((_,i)=>{const a=sod().getTime()-(13-i)*864e5,b=a+864e5;return {d:new Date(a),ok:L.filter(x=>isIn(x)&&x.t>=a&&x.t<b).length,bad:L.filter(x=>x.k==='fail'&&x.t>=a&&x.t<b).length}});
+  const max=Math.max(1,...days.map(d=>d.ok+d.bad)),X0=30,Y0=10,PH=140,BW=26,STEP=(560-X0)/14,y=v=>Y0+PH-v/max*PH;
+  const top=(x,y1,h)=>h<=0?'':`<path d="M${x},${y1+h} V${y1+Math.min(4,h)} Q${x},${y1} ${x+Math.min(4,h)},${y1} H${x+BW-Math.min(4,h)} Q${x+BW},${y1} ${x+BW},${y1+Math.min(4,h)} V${y1+h} Z"`;
+  let g=`<line x1="${X0}" x2="560" y1="${Y0+PH}" y2="${Y0+PH}" stroke="var(--line)"/><text x="0" y="${Y0+8}" font-size="11" fill="var(--mute)">${max}</text><line x1="${X0}" x2="560" y1="${Y0}" y2="${Y0}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
+  days.forEach((d,i)=>{const x=X0+i*STEP+(STEP-BW)/2,hOk=d.ok/max*PH,hBad=d.bad/max*PH,gap=d.ok&&d.bad?2:0;
+    if(d.ok)g+=d.bad?`<rect x="${x}" y="${Y0+PH-hOk}" width="${BW}" height="${hOk}" fill="var(--ink)"/>`:top(x,Y0+PH-hOk,hOk)+` fill="var(--ink)"/>`;
+    if(d.bad)g+=top(x,Y0+PH-hOk-gap-hBad,hBad)+` fill="var(--red)"/>`;
+    const today=i===13;g+=`<text x="${x+BW/2}" y="${Y0+PH+18}" text-anchor="middle" font-size="11" fill="${today?'var(--ink)':'var(--mute)'}" font-weight="${today?800:500}">${i%2&&!today?'':d.d.getDate()}</text>`;
+    g+=`<rect class="hit" data-i="${i}" x="${X0+i*STEP}" y="0" width="${STEP}" height="${Y0+PH+24}"><title>${d.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}: ${d.ok} logins, ${d.bad} failed</title></rect>`});
+  $('lchart').innerHTML=g;$('lchart').onclick=e=>{const r=e.target.closest('[data-i]');if(!r)return;const d=days[+r.dataset.i];
+    $('lread').textContent=`${d.d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}: ${d.ok} login${d.ok===1?'':'s'} · ${d.bad} failed`};
+  // settings
+  $('lockSet').innerHTML=SEC.on?`<p style="margin-top:0">PIN lock is <b>on</b> (${SEC.len} digits).</p>
+      ${bioOK()?`<label class="check plain"><input type="checkbox" id="bioOn"${SEC.bio?' checked':''}><span>Unlock with fingerprint</span></label>`:APP?`<p class="mute">Fingerprint unlock: set up a fingerprint in your phone's settings to use it here.</p>`:''}
+      <label class="fld" style="margin-top:8px"><span>Lock again after leaving the app for</span><select class="in" id="lockAfter">${[[0,'Immediately'],[30,'30 seconds'],[60,'1 minute'],[300,'5 minutes'],[900,'15 minutes']].map(o=>`<option value="${o[0]}"${SEC.after===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+      <div class="row"><button type="button" class="prim" id="lockNow">Lock now</button><button type="button" id="pinChange">Change PIN</button><button type="button" class="danger" id="lockOff">Turn off</button></div>`
+    :`<p style="margin-top:0">Lock is <b>off</b>. Anyone with your phone can open Deadline.</p><p class="mute">Turn it on to ask for a PIN${bioOK()?' or fingerprint':''} when Deadline opens. Every unlock and failed try then shows up here.</p><button type="button" class="prim" id="lockOn">Turn on app lock</button>`;
+  const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
+  on('lockOn',()=>openPad('setup1',()=>{renderLogins();if(bioOK())sheet({title:'Use your fingerprint too?',body:`<p style="margin-top:0">Unlock Deadline with your fingerprint, and keep the PIN as a backup.</p>`,saveLabel:'Use fingerprint',onSave:()=>{SEC.bio=1;logEvent('bio-on')}})}));
+  on('lockNow',()=>openPad('unlock'));
+  on('pinChange',()=>verify(()=>openPad('setup1',()=>{S.logins[S.logins.length-1].k='pin-change';save();renderLogins()})));
+  on('lockOff',()=>verify(()=>{Object.assign(SEC,{on:0,hash:'',salt:'',bio:0,fails:0,until:0});logEvent('lock-off');syncReminders();renderLogins()}));
+  if($('bioOn'))$('bioOn').onchange=e=>{const v=e.target.checked;e.target.checked=!v;verify(()=>{SEC.bio=v?1:0;logEvent(v?'bio-on':'bio-off');renderLogins()})};
+  if($('lockAfter'))$('lockAfter').onchange=e=>{SEC.after=+e.target.value;save()};
+  // activity
+  const rec=L.slice(-40).reverse();
+  $('loglist').innerHTML=rec.length?rec.map(x=>`<div class="lg"><span class="ic${isBad(x)?' bad':''}" aria-hidden="true">${isBad(x)?'✕':isIn(x)?'✓':'•'}</span><span>${esc((LOGTXT[x.k]||(()=>x.k))(x.m))}</span><span class="mute">${when(x.t)}</span></div>`).join(''):`<div class="empty">No activity yet.</div>`;
+}
+$('clearLog').onclick=()=>verify(()=>{S.logins=[];logEvent('cleared');renderLogins()});
+function renderMeLock(){const wk=Date.now()-7*864e5,L=S.logins;
+  $('meLock').innerHTML=`<p style="margin-top:0">${SEC.on?`Lock <b>on</b>${SEC.bio&&bioOK()?' · PIN + fingerprint':' · PIN'}`:'Lock <b>off</b>'} · ${L.filter(x=>isIn(x)&&x.t>wk).length} logins and ${L.filter(x=>x.k==='fail'&&x.t>wk).length} failed tries this week.</p><a class="prim" href="#logins" style="display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:999px;text-decoration:none">Open dashboard</a>`;
+  $('introOn').checked=!!C.intro}
+$('introOn').onchange=e=>{C.intro=e.target.checked?1:0;save()};
+$('introReplay').onclick=()=>playIntro(true);
+
+/* ---------- intro: red line from the left, D-line from the right, meeting in the middle ---------- */
+function playIntro(force){
+  const box=$('intro');
+  if(!force&&(!C.intro||sessionStorage.getItem('introDone'))){box.hidden=true;return Promise.resolve()}
+  sessionStorage.setItem('introDone','1');
+  box.hidden=false;box.classList.remove('out','word');introPlaying=true;
+  const ink=$('inkD'),red=$('redL'),A=440,T=ink.getTotalLength(),PD=T-A,U=122;
+  ink.style.strokeDasharray=`${PD} ${T+PD}`;red.style.strokeDasharray=`${U} 2000`;
+  // phase 1 (0-47%): both lines glide in and meet at the centre; phase 2: the right-hand line curls into the D
+  // while the red line settles underneath it.
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,dur=reduce?1:1600;
+  const opts={duration:dur,easing:'linear',fill:'forwards'},IN='cubic-bezier(.22,.75,.3,1)',CURL='cubic-bezier(.55,0,.25,1)';
+  const a1=ink.animate([{strokeDashoffset:PD,easing:IN},{strokeDashoffset:PD-A,offset:.47,easing:CURL},{strokeDashoffset:-A}],opts);
+  ink.style.strokeDashoffset=PD;red.style.strokeDashoffset=U;
+  red.animate([{strokeDashoffset:U,easing:IN},{strokeDashoffset:U-440,offset:.47,easing:CURL},{strokeDashoffset:-380}],opts);
+  return new Promise(res=>{
+    let done=false;const finish=()=>{if(done)return;done=true;box.classList.add('out');setTimeout(()=>{box.hidden=true;introPlaying=false;
+      if(pad.mode==='unlock'&&SEC.bio&&bioOK())startBio();res()},360)};
+    const t1=setTimeout(()=>box.classList.add('word'),reduce?0:1350),t2=setTimeout(finish,reduce?900:2500);
+    box.onclick=()=>{clearTimeout(t1);clearTimeout(t2);a1.finish();finish()};
+  });
+}
+
+function renderAll(){renderHeader();renderTimeline();renderHabits();renderWorkout();gauge();water();counter();renderWeekStrip();applyCards();renderWeek();renderGoals();renderMe();renderDeadlines();renderReminders();renderMeLock();if(location.hash==='#logins')renderLogins()}
+save();renderAll();show();playIntro();sessionStart();syncReminders();
 }
 </script>
 </body>
