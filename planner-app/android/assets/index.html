@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d9dadd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<title>Nama's 2027 planner</title>
+<style>
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-latin.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#d9dadd,#141517);--bg2:light-dark(#c4c6ca,#2a2c30);--glass:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.055));--glass2:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.1));--line:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1));--ink:light-dark(#1c1d20,#eceef1);--mute:light-dark(#62656b,#9a9da4);--acc:light-dark(#2e3034,#f4f5f7);--acc-ink:light-dark(#fff,#151619);--chip:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(60vw 50vh at 85% 0%,var(--bg2),transparent 70%),radial-gradient(50vw 50vh at 0% 100%,var(--bg2),transparent 70%),var(--bg);background-attachment:fixed}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:700}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--chip);border-radius:999px;padding:10px 16px;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:20px;backdrop-filter:blur(22px) saturate(1.1);-webkit-backdrop-filter:blur(22px);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 20px 40px -24px rgba(0,0,0,.45)}
+.mute{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;max-width:1300px;margin:0 auto;padding:20px}
+nav.side{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 6px 16px}
+.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#f2f3f5,#8c8f95);display:grid;place-items:center;color:#1c1d20;font-weight:800}
+nav.side button{display:flex;gap:12px;align-items:center;background:transparent;border-radius:16px;text-align:left;font-weight:600;color:var(--mute)}
+nav.side button[aria-current=page]{background:var(--glass2);color:var(--ink);box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
+nav.side svg{width:20px;height:20px;flex:none}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr);padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+nav.side{position:fixed;inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px;top:auto;flex-direction:row;justify-content:space-around;z-index:9;padding:6px;border-radius:24px}
+.brand{display:none}nav.side button{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;flex:1;justify-content:center;align-items:center}}
+</style>
+<div class="app">
+<nav class="side card" aria-label="Planner sections">
+  <div class="brand"><div class="logo">N</div><div><b>Nama</b><div class="mute">2027 planner</div></div></div>
+  <button data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>Today</button>
+  <button data-v="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>My week</button>
+  <button data-v="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Goals</button>
+  <button data-v="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/></svg>Notes</button>
+  <button data-v="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</button>
+</nav>
+<main>
+
+<style>
+.view{display:none}.view.on{display:block}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin:6px 4px 18px}
+.head h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.02em}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media(max-width:1050px){.s4,.s5,.s6,.s7,.s8{grid-column:span 6}}
+@media(max-width:640px){.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.ct h3{font-size:18px;display:flex;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.big{font-size:clamp(44px,7vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.check{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
+.check:first-of-type{border-top:0}
+.check input{appearance:none;width:24px;height:24px;border:2px solid var(--mute);border-radius:50%;flex:none;margin:0;display:grid;place-items:center;cursor:pointer}
+.check input:checked{background:var(--acc);border-color:var(--acc)}
+.check input:checked::after{content:"";width:6px;height:11px;border:solid var(--acc-ink);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.check input:checked+span{color:var(--mute);text-decoration:line-through}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.prim{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.bar{height:8px;border-radius:9px;background:var(--chip);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .4s}
+</style>
+
+<!-- TODAY -->
+<section class="view" id="v-today">
+  <div class="head"><div><div class="mute" id="dateLine"></div><h1 id="hello">Good morning, Nama</h1></div><span class="pill" id="focusPill"></span></div>
+  <div class="grid">
+
+    <article class="card s7" style="grid-row:span 2">
+      <div class="ct"><h3>Today's plan</h3><span class="pill" id="planCount"></span></div>
+      <div id="timeline"></div>
+    </article>
+
+    <article class="card s5">
+      <div class="ct"><h3>Sleep</h3><span class="pill" id="sleepTag">Getting there</span></div>
+      <svg id="gauge" viewBox="0 -8 220 140" width="100%" style="max-height:170px"></svg>
+      <div class="row" style="justify-content:center;margin-top:-4px">
+        <button aria-label="Less sleep" id="sMinus">−</button>
+        <span class="mute">Goal 7–9 h · wake 5:30</span>
+        <button aria-label="More sleep" id="sPlus">+</button>
+      </div>
+    </article>
+
+    <article class="card s5">
+      <div class="ct"><h3>Water</h3><span class="pill" id="waterTag"></span></div>
+      <div style="display:flex;gap:18px;align-items:center">
+        <svg viewBox="0 0 80 110" width="80" height="110" aria-hidden="true">
+          <defs><clipPath id="cup"><path d="M8 6h64l-7 98H15z"/></clipPath>
+          <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f2f4"/><stop offset="1" stop-color="#8a8d93"/></linearGradient></defs>
+          <g clip-path="url(#cup)"><rect width="80" height="110" fill="var(--chip)"/><rect id="waterLvl" x="0" y="110" width="80" height="110" fill="url(#wg)" style="transition:y .5s"/></g>
+          <path d="M8 6h64l-7 98H15z" fill="none" stroke="var(--mute)" stroke-width="2"/>
+        </svg>
+        <div><div class="big" id="waterN">0</div><div class="mute">of 6 glasses · 1.5 L</div>
+          <div class="row" style="margin-top:10px"><button class="prim" id="wPlus">+ glass</button><button id="wUndo">Undo</button></div></div>
+      </div>
+    </article>
+
+    <article class="card s4">
+      <div class="ct"><h3>Workout</h3><span class="pill">7:00 PM</span></div>
+      <div class="big" id="wkName" style="font-size:30px"></div>
+      <p class="mute" id="wkNote" style="margin:8px 0 14px"></p>
+      <label class="check"><input type="checkbox" data-h="am-workout"><span>Quick workout after waking</span></label>
+      <label class="check"><input type="checkbox" data-h="pm-workout"><span>Main session done</span></label>
+    </article>
+
+    <article class="card s4">
+      <div class="ct"><h3>Reading</h3><span class="pill">manhwa · manhua</span></div>
+      <div class="row" style="justify-content:space-between">
+        <button aria-label="One fewer chapter" id="rMinus">−</button>
+        <div style="text-align:center"><div class="big" id="rN">0</div><div class="mute">chapters today</div></div>
+        <button aria-label="One more chapter" id="rPlus">+</button>
+      </div>
+      <div class="bar" style="margin-top:16px"><i id="rBar"></i></div>
+      <p class="mute" style="margin:8px 0 0">Cap 5 a day so study comes first</p>
+    </article>
+
+    <article class="card s4">
+      <div class="ct"><h3>Habits</h3><span class="pill" id="habTag"></span></div>
+      <div id="habits"></div>
+    </article>
+
+    <article class="card s12">
+      <div class="ct"><h3>This week</h3><span class="pill" id="streak"></span></div>
+      <div id="medals" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center"></div>
+    </article>
+  </div>
+</section>
+
+<style>
+.wk{overflow-x:auto;padding:0}
+.wkg{display:grid;grid-template-columns:52px repeat(7,minmax(110px,1fr));min-width:830px;position:relative}
+.wkh{position:sticky;top:0;text-align:center;padding:14px 4px;border-bottom:1px solid var(--line);background:var(--glass)}
+.wkh b{display:block;font-size:22px}.wkh.now b{display:grid;margin:2px auto 0;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--acc-ink)}
+.col{position:relative;border-left:1px solid var(--line)}
+.hr{height:44px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);text-align:right;padding-right:6px}
+.ev{position:absolute;left:4px;right:4px;border-radius:12px;padding:4px 8px;font-size:12px;line-height:1.25;overflow:hidden;background:var(--glass2);border:1px solid var(--line)}
+.ev b{display:block;font-size:12.5px}
+.ev.class{background:light-dark(#3a3c41,#e7e8eb);color:light-dark(#fff,#1a1b1e)}
+.ev.gym{background:light-dark(#8e9197,#7c7f86);color:#fff}
+.ev.tennis{background:transparent;border:1.5px dashed var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+</style>
+<section class="view" id="v-week">
+  <div class="head"><div><div class="mute" id="weekRange"></div><h1>My week</h1></div></div>
+  <div class="card wk"><div class="wkg" id="wkg"></div></div>
+  <div class="legend">
+    <span class="pill"><i style="width:12px;height:12px;border-radius:4px;background:light-dark(#3a3c41,#e7e8eb)"></i>Class</span>
+    <span class="pill"><i style="width:12px;height:12px;border-radius:4px;background:var(--glass2);border:1px solid var(--line)"></i>Study</span>
+    <span class="pill"><i style="width:12px;height:12px;border-radius:4px;background:#8e9197"></i>Training</span>
+    <span class="pill"><i style="width:12px;height:12px;border-radius:4px;border:1.5px dashed var(--mute)"></i>Tennis (not fixed yet)</span>
+  </div>
+</section>
+
+<style>
+.goal{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.goal small{display:block;color:var(--mute);font-size:13px}
+.del{background:transparent;color:var(--mute);padding:8px 12px}
+.add{display:flex;gap:8px;margin-top:14px}
+.add input,textarea{flex:1;background:var(--chip);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:16px}
+</style>
+<section class="view" id="v-goals">
+  <div class="head"><div><div class="mute">Tap to tick off · add your own</div><h1>Top 10 for 2027</h1></div><span class="pill" id="goalPct"></span></div>
+  <div class="grid">
+    <article class="card s8"><div class="bar" style="margin-bottom:14px"><i id="goalBar"></i></div><div id="goals"></div>
+      <form class="add" id="goalForm"><input id="goalIn" placeholder="Add a goal…" aria-label="New goal"><button class="prim">Add</button></form></article>
+    <article class="card s4"><div class="ct"><h3>By area</h3></div><div id="areas"></div></article>
+  </div>
+</section>
+
+<section class="view" id="v-notes">
+  <div class="head"><div><div class="mute">Saved on this device</div><h1>Notes</h1></div></div>
+  <div class="grid">
+    <article class="card s7"><div class="ct"><h3>Weekly check-in</h3><span class="pill" id="ciWeek"></span></div>
+      <p class="mute" style="margin-top:0">How was your week? What moved, what didn't, what's next?</p>
+      <textarea id="checkin" rows="9" style="width:100%" aria-label="Weekly check-in"></textarea></article>
+    <article class="card s5"><div class="ct"><h3>Scratchpad</h3></div>
+      <textarea id="scratch" rows="11" style="width:100%" aria-label="Scratchpad"></textarea></article>
+  </div>
+</section>
+
+<section class="view" id="v-me">
+  <div class="head"><div><div class="mute">Kansenshi, Ndola</div><h1>Me</h1></div></div>
+  <div class="grid">
+    <article class="card s6"><div class="ct"><h3>Rhythm</h3></div>
+      <div id="rhythm"></div></article>
+    <article class="card s6"><div class="ct"><h3>Free time</h3></div>
+      <p class="mute" style="margin-top:0">After the 10:30 PM session or on Fri–Sat rest days.</p>
+      <div class="row" id="fun"></div>
+      <div class="ct" style="margin-top:22px"><h3>Reset</h3></div>
+      <p class="mute" style="margin-top:0">Clears today's ticks, water, sleep and chapters.</p>
+      <button id="resetDay">Reset today</button></article>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+{
+const K='nama-planner-2027';
+let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=new Date();
+const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const tk=key(now);
+S.days=S.days||{};const D=S.days[tk]=S.days[tk]||{h:{},water:0,sleep:6,read:0};
+
+/* ---------- data ---------- */
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const WORK={0:['Chest & triceps','Push day — bench, dips, pushdowns.'],1:['Back & biceps','Pull day — rows, pull-ups, curls.'],2:['Legs','Squats, lunges, calves. Eat well after.'],3:['Core & shoulders','Planks, press, lateral raises.'],4:['Full body','Compound lifts, keep it moving.'],5:['Rest day','Recover. Weekend run is optional.'],6:['Rest + run','Easy weekend run, then rest.']};
+const STUDY={1:['Comp Arch','HCI'],2:['Web Dev','Comp Arch'],3:['Web Dev','HCI'],4:['Comp Arch','HCI'],5:['Web Dev','Comp Arch'],6:['Comp Arch','Web Dev'],0:['Web Dev','HCI']};
+const CLASS={1:[[7,2,'HCI'],[16,2,'Comp Arch']],2:[[7,2,'HCI']],3:[[9,2,'Comp Arch'],[11,1.67,'Web Dev']],4:[[11,1.67,'Web Dev']],5:[[11,1.67,'Web Dev']]};
+const TENNIS=[2,3,4,5];
+const fmt=h=>{const H=Math.floor(h),m=Math.round((h-H)*60),ap=H>=12&&H<24?'PM':'AM',h12=((H+11)%12)+1;return `${h12}:${String(m).padStart(2,'0')} ${ap}`};
+
+function dayPlan(w){
+  const L=[[5.5,0.25,'Wake + quick workout','gym']];
+  L.push([6,1,`Study · ${STUDY[w][0]}`,'study']);
+  (CLASS[w]||[]).forEach(c=>L.push([c[0],c[1],`${c[2]} class`,'class']));
+  if(TENNIS.includes(w))L.push([13,4,'Tennis (if on today)','tennis']);
+  if(w<5)L.push([19,1.25,`Training · ${WORK[w][0]}`,'gym']);
+  else if(w===6)L.push([7,1,'Weekend run','gym']);
+  L.push([22.5,1,`Study · ${STUDY[w][1]}`,'study']);
+  return L.sort((a,b)=>a[0]-b[0]);
+}
+
+/* ---------- nav ---------- */
+const views=['today','week','goals','notes','me'];
+function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+  views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav.side button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));}
+document.querySelectorAll('nav.side button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v;window.scrollTo(0,0)});
+addEventListener('hashchange',show);
+
+/* ---------- today ---------- */
+const w=now.getDay(),hr=now.getHours()+now.getMinutes()/60;
+$('dateLine').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('hello').textContent=(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+', Nama';
+$('focusPill').textContent=`Focus: ${STUDY[w][0]} + ${STUDY[w][1]}`;
+
+function renderTimeline(){
+  const P=dayPlan(w);let done=0;
+  $('timeline').innerHTML=P.map((p,i)=>{const id='p'+i,ck=D.h[id];if(ck)done++;
+    const live=hr>=p[0]&&hr<p[0]+p[1];
+    return `<label class="check"${live?' style="background:var(--chip);border-radius:16px;padding-inline:10px"':''}><input type="checkbox" data-h="${id}"${ck?' checked':''}><span style="flex:1"><b>${esc(p[2])}</b><br><small class="mute">${fmt(p[0])} – ${fmt(p[0]+p[1])}${live?' · now':''}</small></span></label>`}).join('');
+  $('planCount').textContent=`${done} of ${P.length} done`;
+}
+const HAB=[['no-sugar','No sugary drinks'],['protein','Protein with every meal'],['phone','No phone 30 min before bed'],['codm','CODM only after study']];
+function renderHabits(){let n=0;$('habits').innerHTML=HAB.map(h=>{if(D.h[h[0]])n++;return `<label class="check"><input type="checkbox" data-h="${h[0]}"${D.h[h[0]]?' checked':''}><span>${h[1]}</span></label>`}).join('');$('habTag').textContent=`${n}/${HAB.length}`}
+
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.h;if(!k)return;D.h[k]=e.target.checked;save();renderTimeline();renderHabits();renderWeekStrip()});
+
+$('wkName').textContent=WORK[w][0];$('wkNote').textContent=WORK[w][1];
+document.querySelectorAll('#v-today [data-h=am-workout],#v-today [data-h=pm-workout]').forEach(c=>c.checked=!!D.h[c.dataset.h]);
+
+function gauge(){
+  const h=D.sleep,g=$('gauge'),cx=110,cy=115,r=92,a0=Math.PI,span=Math.PI;
+  let t='';for(let i=0;i<=40;i++){const a=a0+span*i/40,on=i/40<=h/10,R1=r-(i%5?10:16);
+    t+=`<line x1="${cx+Math.cos(a)*R1}" y1="${cy+Math.sin(a)*R1}" x2="${cx+Math.cos(a)*r}" y2="${cy+Math.sin(a)*r}" stroke="${on?'var(--acc)':'var(--line)'}" stroke-width="${i%5?2:3}" stroke-linecap="round"/>`}
+  const a=a0+span*Math.min(h,10)/10;
+  t+=`<circle cx="${cx+Math.cos(a)*(r+8)}" cy="${cy+Math.sin(a)*(r+8)}" r="4" fill="var(--ink)"/>`;
+  t+=`<text x="${cx}" y="${cy-12}" text-anchor="middle" font-size="44" font-weight="800" fill="var(--ink)">${h}h</text><text x="16" y="128" font-size="11" fill="var(--mute)">Poor</text><text x="204" y="128" text-anchor="end" font-size="11" fill="var(--mute)">Great</text>`;
+  g.innerHTML=t;$('sleepTag').textContent=h>=7?'On goal':h>=6?'Getting there':'Too short';
+}
+$('sMinus').onclick=()=>{D.sleep=Math.max(0,+(D.sleep-0.5).toFixed(1));save();gauge()};
+$('sPlus').onclick=()=>{D.sleep=Math.min(10,+(D.sleep+0.5).toFixed(1));save();gauge()};
+
+function water(){$('waterN').textContent=D.water;$('waterLvl').setAttribute('y',110-Math.min(D.water,6)/6*100);$('waterTag').textContent=D.water>=6?'Done':'Getting there'}
+$('wPlus').onclick=()=>{D.water=Math.min(12,D.water+1);save();water()};
+$('wUndo').onclick=()=>{D.water=Math.max(0,D.water-1);save();water()};
+
+function read(){$('rN').textContent=D.read;$('rBar').style.width=Math.min(D.read,5)/5*100+'%'}
+$('rPlus').onclick=()=>{D.read++;save();read()};
+$('rMinus').onclick=()=>{D.read=Math.max(0,D.read-1);save();read()};
+
+function score(d){if(!d)return 0;return Object.values(d.h||{}).filter(Boolean).length+(d.water>=6?1:0)}
+function renderWeekStrip(){
+  const mon=new Date(now);mon.setDate(now.getDate()-((w+6)%7));let st=0,run=0;
+  $('medals').innerHTML=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const sc=score(S.days[key(d)]),good=sc>=5,today=key(d)===tk;
+    return `<div><div class="mute">${DAYS[d.getDay()]}</div><div style="margin:6px auto;width:clamp(30px,8vw,46px);aspect-ratio:1;border-radius:50%;background:${good?'linear-gradient(145deg,#f4f5f7,#8d9096)':'var(--chip)'};${today?'outline:2px solid var(--acc);outline-offset:3px':''}"></div><small class="mute">${sc} ticks</small></div>`}).join('');
+  for(let i=0;i<60;i++){const d=new Date(now);d.setDate(now.getDate()-i);if(score(S.days[key(d)])>=5)run++;else if(i>0)break}
+  $('streak').textContent=`Streak ${run} d · 5+ ticks earns a medal`;
+}
+
+/* ---------- week ---------- */
+function renderWeek(){
+  const mon=new Date(now);mon.setDate(now.getDate()-((w+6)%7));const sun=new Date(mon);sun.setDate(mon.getDate()+6);
+  $('weekRange').textContent=`${mon.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} – ${sun.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`;
+  const H0=5,H1=24,PX=44;
+  let h=`<div class="wkh" style="border-left:0"></div>`;
+  const ds=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
+  h+=ds.map(d=>`<div class="wkh${key(d)===tk?' now':''}"><small class="mute">${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div>`).join('');
+  h+=`<div>${[...Array(H1-H0)].map((_,i)=>`<div class="hr">${(H0+i)%12||12}${H0+i<12?'a':'p'}</div>`).join('')}</div>`;
+  h+=ds.map(d=>`<div class="col">${[...Array(H1-H0)].map(()=>`<div class="hr"></div>`).join('')}${dayPlan(d.getDay()).map(p=>`<div class="ev ${p[3]}" style="top:${(p[0]-H0)*PX+2}px;height:${Math.max(p[1]*PX-4,22)}px"><b>${esc(p[2].replace('Study · ','').replace(' class',''))}</b>${p[1]>=0.9?fmt(p[0]):''}</div>`).join('')}</div>`).join('');
+  $('wkg').innerHTML=h;
+}
+
+/* ---------- goals ---------- */
+S.goals=S.goals||[
+ {t:'Launch the Temweni pupil portal pilot',a:'Build',d:0},
+ {t:'Get the headmaster to approve the portal',a:'Build',d:0},
+ {t:'Otaku wa Broke: hit 1,000 subscribers',a:'Create',d:0},
+ {t:'Post Shorts every week',a:'Create',d:0},
+ {t:'Land 5 paying web clients in Ndola',a:'Money',d:0},
+ {t:'Start email outreach to businesses without sites',a:'Money',d:0},
+ {t:'First income from Patchworks Systems',a:'Money',d:0},
+ {t:'Pass Comp Arch, Web Dev and HCI',a:'Study',d:0},
+ {t:'Train Sun–Thu every week',a:'Body',d:0},
+ {t:'Sleep 7 hours most nights',a:'Body',d:0}];
+function renderGoals(){
+  const G=S.goals,n=G.filter(g=>g.d).length;
+  $('goals').innerHTML=G.map((g,i)=>`<div class="check goal"><input type="checkbox" id="g${i}" data-g="${i}"${g.d?' checked':''}><label for="g${i}" style="cursor:pointer"><span${g.d?' style="color:var(--mute);text-decoration:line-through"':''}>${esc(g.t)}</span><small>${esc(g.a)}</small></label><button class="del" data-x="${i}" aria-label="Remove goal">✕</button></div>`).join('');
+  $('goalPct').textContent=`${n} of ${G.length} done`;$('goalBar').style.width=(G.length?n/G.length*100:0)+'%';
+  const A={};G.forEach(g=>{A[g.a]=A[g.a]||[0,0];A[g.a][1]++;if(g.d)A[g.a][0]++});
+  $('areas').innerHTML=Object.entries(A).map(([k,v])=>`<div style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><b>${esc(k)}</b><span class="mute">${v[0]}/${v[1]}</span></div><div class="bar" style="margin-top:6px"><i style="width:${v[0]/v[1]*100}%"></i></div></div>`).join('');
+}
+$('goals').addEventListener('change',e=>{const i=e.target.dataset.g;if(i==null)return;S.goals[i].d=e.target.checked?1:0;save();renderGoals()});
+$('goals').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;S.goals.splice(+x.dataset.x,1);save();renderGoals()});
+$('goalForm').onsubmit=e=>{e.preventDefault();const v=$('goalIn').value.trim();if(!v)return;S.goals.push({t:v,a:'Other',d:0});$('goalIn').value='';save();renderGoals()};
+
+/* ---------- notes ---------- */
+const wkKey=(()=>{const m=new Date(now);m.setDate(now.getDate()-((w+6)%7));return key(m)})();
+S.checkins=S.checkins||{};
+$('ciWeek').textContent='Week of '+wkKey.split('-').reverse().slice(0,2).join('/');
+$('checkin').value=S.checkins[wkKey]||'';$('scratch').value=S.scratch||'';
+$('checkin').oninput=e=>{S.checkins[wkKey]=e.target.value;save()};
+$('scratch').oninput=e=>{S.scratch=e.target.value;save()};
+
+/* ---------- me ---------- */
+$('rhythm').innerHTML=[['Wake','5:30 AM + quick workout'],['Morning study','6:00 AM'],['Training','7:00 PM, Sun–Thu'],['Night study','10:30 PM'],['Rest days','Fri & Sat, weekend run'],['Tennis','Up to 3× a week, Tue–Fri']].map(r=>`<div class="check" style="cursor:default"><span style="flex:1"><b>${r[0]}</b></span><span class="mute">${r[1]}</span></div>`).join('');
+$('fun').innerHTML=['Call of Duty Mobile','Manhwa & manhua','Anime','YouTube podcasts'].map(f=>`<span class="pill" style="padding:10px 14px">${f}</span>`).join('');
+$('resetDay').onclick=()=>{S.days[tk]={h:{},water:0,sleep:6,read:0};save();location.reload()};
+
+renderTimeline();renderHabits();gauge();water();read();renderWeekStrip();renderWeek();renderGoals();show();
+}
+</script>
+</body>
+</html>
