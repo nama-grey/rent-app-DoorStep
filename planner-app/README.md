@@ -57,6 +57,15 @@ Android 13+ asks for notification permission the first time a reminder is turned
 - The Manrope font is bundled under the SIL Open Font License 1.1. Its licence is shipped as `assets/fonts/OFL.txt` and linked from Me → Privacy & legal.
 - Before publishing on Google Play: fill in the Data safety form (no data collected or shared), add a privacy policy URL, declare `USE_EXACT_ALARM` (allowed for planner/calendar apps with reminders), and check that the name "Deadline" isn't someone else's trademark.
 
+## Security (v6)
+
+- **Permissions:** notifications, boot (to re-arm reminders), exact alarms, biometric. **No** internet, storage, contacts, camera, microphone or location permission.
+- **WebView locked down:** file and content access are off, and file-URL cross-access is off; only `file:///android_asset/` pages load in-app; only `https` links leave the app (to the browser); everything else is blocked.
+- **Content-Security-Policy** in the page: `connect-src 'none'`, no frames, objects, workers or form submissions.
+- **No backups off the phone:** `allowBackup=false` plus `dataExtractionRules` excluding all data from Google cloud backup and device-to-device transfer. Trade-off: a new phone starts with an empty planner.
+- **Exported components:** the launcher activity, plus `BootReceiver`, whose only action is to re-arm already-stored reminders. `ReminderReceiver` is not exported.
+- **Known limits:** data is in Android's private app storage but not encrypted at rest. PIN hashes are salted and iterated SHA-256, but a 4–6 digit PIN can be brute-forced offline by someone who has already rooted the phone.
+
 ## How it's built
 
 | Path | What it is |

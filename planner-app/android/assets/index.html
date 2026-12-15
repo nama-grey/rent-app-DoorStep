@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d9dadd" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
@@ -404,6 +405,8 @@ html[data-accent=rose]{--acc:light-dark(#a82c63,#ff93c3);--acc-ink:light-dark(#f
         <li><b>Login history</b> records only times and whether a sign-in worked, and each person sees only their own. No photos, location or identity of whoever tried.</li>
         <li><b>The phone owner</b> (the first account) can remove other accounts, for example if someone forgets their PIN, but can't open them.</li>
         <li><b>Notifications</b> show only "Deadline reminder" on the lock screen. If several people use this phone, reminders start with the account's name.</li>
+        <li><b>No access to your files.</b> Deadline has no storage, contacts, camera, microphone, location or internet permission. It can only read its own built-in screens, and links to websites open in your browser.</li>
+        <li><b>No backups off the phone.</b> Deadline's data is left out of Google backups and phone-to-phone transfers, so it never leaves this phone. The catch: if you lose or replace the phone, the planner starts fresh.</li>
         <li><b>What the lock doesn't do:</b> data isn't encrypted, so someone with technical access to the phone could read it. Keep the phone's own screen lock on.</li>
         <li><b>Font:</b> Manrope © The Manrope Project Authors, used under the SIL Open Font License 1.1 (<a href="fonts/OFL.txt" style="color:inherit">read the licence</a>).</li>
       </ul></article>

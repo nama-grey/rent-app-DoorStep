@@ -38,7 +38,14 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
-        s.setAllowFileAccess(true);
+        // Least privilege: the page can read only its own bundled files (file:///android_asset/ works
+        // without file access). No phone storage, no other apps' content, no location.
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setGeolocationEnabled(false);
+        s.setSaveFormData(false);
         s.setTextZoom(100);
         web.setWebViewClient(new LocalOnlyClient());
         web.addJavascriptInterface(new AppBridge(this), "Android");
@@ -186,12 +193,14 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
-    /** Keeps the planner's own pages in the app; any outside link opens in the phone's browser. */
+    /** Keeps the planner's own pages in the app; https links open in the phone's browser; anything else is blocked. */
     private static final class LocalOnlyClient extends WebViewClient {
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
-            if ("file".equals(u.getScheme())) return false;
+            String url = u.toString();
+            if (url.startsWith("file:///android_asset/") && !url.contains("..")) return false; // our own pages
+            if (!"https".equals(u.getScheme())) return true; // block everything else (other files, intents, etc.)
             try {
                 v.getContext().startActivity(new Intent(Intent.ACTION_VIEW, u));
             } catch (Exception ignored) {
