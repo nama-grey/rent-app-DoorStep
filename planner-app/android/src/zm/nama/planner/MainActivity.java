@@ -20,6 +20,7 @@ import java.util.Locale;
 /** Hosts the planner page (assets/index.html) full screen. Data lives in the WebView's localStorage. */
 public class MainActivity extends Activity {
     private static final String START = "file:///android_asset/index.html";
+    private static final int ASK_NOTIF = 7;
     private WebView web;
     private String loadedDay;
     private boolean night;
@@ -40,20 +41,64 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setTextZoom(100);
         web.setWebViewClient(new LocalOnlyClient());
+        web.addJavascriptInterface(new AppBridge(this), "Android");
+        Reminders.ensureChannel(this);
         setContentView(web);
         applyBarIcons();
         night = isNight(getResources().getConfiguration());
         if (saved != null && web.restoreState(saved) != null) loadedDay = saved.getString("day", today());
-        else load();
+        else load(viewFrom(getIntent()));
     }
 
     private static String today() {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     }
 
-    private void load() {
+    private void load(String view) {
         loadedDay = today();
-        web.loadUrl(START);
+        web.loadUrl(view == null ? START : START + "#" + view);
+    }
+
+    /** A tapped notification says which tab to open; accept only known tabs. */
+    private static String viewFrom(Intent in) {
+        String v = in == null ? null : in.getStringExtra("view");
+        if (v == null) return null;
+        switch (v) {
+            case "today": case "week": case "deadlines": case "goals": case "notes": case "me": return v;
+            default: return null;
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent in) {
+        super.onNewIntent(in);
+        String v = viewFrom(in);
+        if (v != null) web.evaluateJavascript("location.hash='" + v + "'", null);
+    }
+
+    /** Runs the Android 13+ notification permission prompt on the UI thread. */
+    static final class AskPermission implements Runnable {
+        private final MainActivity a;
+        AskPermission(MainActivity a) { this.a = a; }
+        @Override
+        public void run() {
+            if (Build.VERSION.SDK_INT >= 33) {
+                Reminders.prefs(a).edit().putBoolean("asked", true).apply();
+                a.requestPermissions(new String[]{AppBridge.NOTIF}, ASK_NOTIF);
+            } else {
+                a.notifyPermissionChanged();
+            }
+        }
+    }
+
+    void notifyPermissionChanged() {
+        web.evaluateJavascript("window.onNotifPermission&&window.onNotifPermission()", null);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code == ASK_NOTIF) notifyPermissionChanged();
     }
 
     /** Dark status/nav bar icons on the light theme, light icons on the dark theme. */
@@ -82,7 +127,8 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         // The page works out "today" when it loads; reload if the app was left open past midnight.
-        if (loadedDay != null && !loadedDay.equals(today())) load();
+        if (loadedDay != null && !loadedDay.equals(today())) load(null);
+        else notifyPermissionChanged(); // back from settings: refresh the reminders status
     }
 
     @Override

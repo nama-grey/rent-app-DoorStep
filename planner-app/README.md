@@ -21,7 +21,17 @@ Everything on the Today screen is editable from the app; tap **Edit** on a card 
 - **Habits, workouts by day, sleep goal, water goal, the +/− counter, medal threshold**.
 - **Goals**: add, tick, edit text and area, delete.
 - **Me**: name, place, rhythm and free-time lists.
+- **Deadlines**: a due date (and optional time) with a countdown. They show on Today, on the week calendar and on their own tab.
+- **Reminders** (phone notifications): events (at the start or 5 min to 2 h before), timed tasks, habits (daily at a set time, skipped once ticked), water (every N hours), and deadlines (7/3/1 days before, on the day, at the due time). Turn them all on or off, and check status, in Me → Reminders.
 - **Hide cards** you don't use: "Hide this card" in its editor, or Me → Today screen.
+
+## How reminders work
+
+The page works out every reminder for the next 14 days (deadlines: all of them) and passes the list to
+`Reminders.java` through `window.Android.sync()`. It cancels the old alarms and sets one exact alarm
+per reminder, up to 300. `BootReceiver` sets them again after a reboot or update. Repeating reminders
+are worked out again each time the app opens, so open it at least once every two weeks.
+Android 13+ asks for notification permission the first time a reminder is turned on.
 
 ## How it's built
 

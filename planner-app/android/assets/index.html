@@ -97,6 +97,14 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(3px)}
 .danger{background:transparent;color:var(--bad);font-weight:700}
 .err{color:var(--bad);font-size:14px;margin:0 0 10px;min-height:1px}
 .sact{display:flex;gap:8px;align-items:center;margin-top:16px}
+.lrow input[type=time]{flex:0 0 112px;padding-inline:8px}
+.pill.late{background:var(--bad);color:var(--acc-ink)}
+.pill.soon{background:var(--acc);color:var(--acc-ink)}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.dl small{display:block;color:var(--mute);font-size:13px}
+.wkh a{display:block;font-size:11px;color:var(--mute);text-decoration:none;font-weight:700;margin-top:4px}
+details.done summary{cursor:pointer;color:var(--mute);font-weight:700;padding:10px 0;min-height:44px}
+.rmstat{padding:12px 14px;border-radius:16px;background:var(--chip);margin:0 0 12px}
 .wkrow{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.4fr);gap:6px;align-items:center;margin-bottom:8px}
 </style>
 </head>
@@ -105,7 +113,8 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(3px)}
 <nav class="side card" aria-label="Sections">
   <div class="brand"><div class="logo">D</div><div><b>Deadline</b><div class="mute" id="brandName"></div></div></div>
   <button data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>Today</button>
-  <button data-v="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>My week</button>
+  <button data-v="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Week</button>
+  <button data-v="deadlines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg>Deadlines</button>
   <button data-v="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Goals</button>
   <button data-v="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/></svg>Notes</button>
   <button data-v="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</button>
@@ -122,6 +131,11 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(3px)}
       <div id="timeline"></div>
       <form class="add" id="taskForm"><input id="taskIn" placeholder="Add something for today…" aria-label="New task for today"><input id="taskTime" type="time" aria-label="Time (optional)"><button class="prim" aria-label="Add task">Add</button></form>
       <div class="row" style="margin-top:10px"><button type="button" class="edit" data-edit="event">+ Repeating event</button><span class="mute">Tap ✎ on any item to change or delete it</span></div>
+    </article>
+
+    <article class="card s5" data-card="deadlines">
+      <div class="ct"><h3>Deadlines</h3><a class="edit" href="#deadlines" style="text-decoration:none;display:inline-flex;align-items:center">See all</a></div>
+      <div id="dlToday"></div>
     </article>
 
     <article class="card s5" data-card="sleep">
@@ -195,6 +209,19 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(3px)}
   <p class="mute" style="margin:12px 4px">Tap an event to change its time, days or name, or to delete it.</p>
 </section>
 
+<!-- DEADLINES -->
+<section class="view" id="v-deadlines">
+  <div class="head"><div><div class="mute">Due dates with reminders before they hit</div><h1>Deadlines</h1></div><button class="prim" data-edit="deadline">+ New deadline</button></div>
+  <div class="grid">
+    <article class="card s8">
+      <div id="dlList"></div>
+      <form class="add" id="dlForm"><input id="dlIn" placeholder="New deadline…" aria-label="New deadline"><input id="dlDate" type="date" aria-label="Due date" style="flex:0 0 150px"><button class="prim">Add</button></form>
+      <details class="done" id="dlDoneWrap"><summary id="dlDoneSum"></summary><div id="dlDone"></div></details>
+    </article>
+    <article class="card s4"><div class="ct"><h3>Next up</h3></div><div id="dlNext"></div></article>
+  </div>
+</section>
+
 <!-- GOALS -->
 <section class="view" id="v-goals">
   <div class="head"><div><div class="mute">Tap to tick off · ✎ to edit or delete</div><h1>Goals for 2027</h1></div><span class="pill" id="goalPct"></span></div>
@@ -221,6 +248,12 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(3px)}
 <section class="view" id="v-me">
   <div class="head"><div><div class="mute" id="mePlace"></div><h1 id="meName"></h1></div><button class="edit" data-edit="profile">Edit name</button></div>
   <div class="grid">
+    <article class="card s12"><div class="ct"><h3>Reminders</h3></div>
+      <div id="rmStatus"></div>
+      <label class="check plain"><input type="checkbox" id="rmOn"><span>Reminders on</span></label>
+      <label class="fld" style="margin-top:8px"><span>Default reminder for new events</span><select class="in" id="rmDef" style="max-width:320px"></select></label>
+      <p class="mute" style="margin:0">Repeating reminders are set two weeks ahead each time you open Deadline. Open it at least once every two weeks to keep them going.</p>
+    </article>
     <article class="card s6"><div class="ct"><h3>Rhythm</h3><button class="edit" data-edit="rhythm">Edit</button></div>
       <div id="rhythm"></div></article>
     <article class="card s6"><div class="ct"><h3>Free time</h3><button class="edit" data-edit="fun">Edit</button></div>
@@ -249,7 +282,9 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(3px)}
 {
 const K='nama-planner-2027';
 let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let syncT;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){};clearTimeout(syncT);syncT=setTimeout(syncReminders,700)};
+const APP=!!(window.Android&&window.Android.sync);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -265,7 +300,8 @@ D.tasks=D.tasks||[];
 const ALL=[0,1,2,3,4,5,6];
 const DEF={
   name:'Nama',place:'Kansenshi, Ndola',
-  cards:{sleep:1,water:1,workout:1,counter:1,habits:1,strip:1},
+  cards:{deadlines:1,sleep:1,water:1,workout:1,counter:1,habits:1,strip:1},
+  rmOn:1,rmDefault:'10',waterRm:{on:0,every:2,from:'08:00',to:'20:00'},
   sleepGoal:7,waterGoal:6,glassMl:250,medal:5,
   counter:{title:'Reading',tag:'manhwa · manhua',unit:'chapters today',cap:5,note:'Cap 5 a day so study comes first'},
   events:[
@@ -290,8 +326,14 @@ const DEF={
 const C=S.cfg=Object.assign(clone(DEF),S.cfg||{});
 C.cards=Object.assign({},DEF.cards,C.cards);
 C.counter=Object.assign({},DEF.counter,C.counter);
-const CARDS=[['sleep','Sleep'],['water','Water'],['workout','Workout'],['counter','Counter (reading)'],['habits','Habits'],['strip','This week']];
+C.waterRm=Object.assign({},DEF.waterRm,C.waterRm);
+S.deadlines=S.deadlines||[];
+const CARDS=[['deadlines','Deadlines'],['sleep','Sleep'],['water','Water'],['workout','Workout'],['counter','Counter (reading)'],['habits','Habits'],['strip','This week']];
 const KINDS=[['study','Study'],['class','Class'],['gym','Training'],['maybe','Maybe (dashed)'],['other','Other']];
+const RM=[['','No reminder'],['0','At the start'],['5','5 min before'],['10','10 min before'],['15','15 min before'],['30','30 min before'],['60','1 hour before'],['120','2 hours before']];
+const rmSelect=(name,val,first='At the start')=>`<label class="fld"><span>Reminder</span><select class="in" name="${name}">${RM.map(r=>`<option value="${r[0]}"${String(val??'')===r[0]?' selected':''}>${r[0]==='0'?first:r[1]}</option>`).join('')}</select></label>`;
+const hasRm=v=>v!==''&&v!=null;
+const DL_RM=[['7','7 days before'],['3','3 days before'],['1','1 day before'],['0','On the day'],['due','At the due time']];
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const WEEK_ORDER=[1,2,3,4,5,6,0];
 const w=now.getDay(),hr=now.getHours()+now.getMinutes()/60;
@@ -305,7 +347,7 @@ const eventsOn=d=>C.events.filter(e=>e.d.includes(d)).sort((a,b)=>a.s-b.s);
 const dayData=k=>S.days[k];
 
 /* ---------- nav ---------- */
-const views=['today','week','goals','notes','me'];
+const views=['today','week','deadlines','goals','notes','me'];
 function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'today';
   views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('nav.side button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));}
@@ -337,7 +379,7 @@ const applyHide=card=>{C.cards[card]=F('hide').checked?0:1};
 
 /* list editor: rows of text fields, remove with ✕, add with + */
 function listSheet({title,items,fields,onSave,extra=''}){
-  const row=it=>`<div class="lrow" data-id="${esc(it.id||'')}">${fields.map(f=>`<input class="in" data-k="${f[0]}" placeholder="${esc(f[1])}" aria-label="${esc(f[1])}" value="${esc(it[f[0]])}">`).join('')}<button type="button" class="ib" data-rm aria-label="Remove">✕</button></div>`;
+  const row=it=>`<div class="lrow" data-id="${esc(it.id||'')}">${fields.map(f=>`<input class="in" type="${f[2]||'text'}" data-k="${f[0]}" placeholder="${esc(f[1])}" aria-label="${esc(f[1])}" value="${esc(it[f[0]])}">`).join('')}<button type="button" class="ib" data-rm aria-label="Remove">✕</button></div>`;
   sheet({title,body:`<div id="lst">${items.map(row).join('')}</div><button type="button" id="lstAdd" style="margin-bottom:8px">+ Add</button>${extra}`,
     onSave:()=>{const out=[...$('lst').querySelectorAll('.lrow')].map(r=>{const o={id:r.dataset.id||uid()};r.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());return o}).filter(o=>o[fields[0][0]]);return onSave(out)}});
   $('lstAdd').onclick=()=>{$('lst').insertAdjacentHTML('beforeend',row({}));$('lst').lastElementChild.querySelector('input').focus()};
@@ -353,6 +395,7 @@ const EDIT={
         `<label class="fld"><span>Type</span><select class="in" name="k">${KINDS.map(k=>`<option value="${k[0]}"${k[0]===x.k?' selected':''}>${k[1]}</option>`).join('')}</select></label>`+
         `<div class="two">${field('Starts','s',toHM(x.s),'type="time"')}${field('Ends','e',toHM(x.e),'type="time"')}</div>`+
         `<div class="fld"><span>Repeats on</span><div class="days">${WEEK_ORDER.map(d=>`<label class="dchip"><input type="checkbox" name="d${d}"${x.d.includes(d)?' checked':''}>${DAYS[d]}</label>`).join('')}</div></div>`+
+        rmSelect('rm',ev?x.rm:C.rmDefault)+
         `<label class="check plain"><input type="checkbox" name="wk"${x.wk?' checked':''}><span>Add that day's workout to the name</span></label>`+
         `<p class="mute">Study shows as "Study · name", Class as "name class".</p>`,
       onSave:()=>{
@@ -360,20 +403,22 @@ const EDIT={
         const d=ALL.filter(i=>F('d'+i).checked);if(!d.length)return err('Pick at least one day.');
         const s=fromHM(F('s').value);let e=fromHM(F('e').value);if(s==null)return err('Set a start time.');
         if(e===0)e=24;if(e==null||e<=s)e=Math.min(24,s+1);
-        const o={id:ev?ev.id:uid(),t,k:F('k').value,s,e,d,wk:F('wk').checked?1:0};
+        const o={id:ev?ev.id:uid(),t,k:F('k').value,s,e,d,wk:F('wk').checked?1:0,rm:F('rm').value};
+        if(hasRm(o.rm))askPermission();
         if(ev)Object.assign(ev,o);else C.events.push(o);
       },
       onDelete:ev?()=>{C.events=C.events.filter(e=>e!==ev)}:null});
   },
   task(id,dk){
     dk=dk||tk;const day=dayData(dk);if(!day)return;const t=day.tasks.find(x=>x.id===id);if(!t)return;
-    sheet({title:'Edit task',body:field('Task','t',t.t)+field('Time (optional)','s',toHM(t.s),'type="time"'),
-      onSave:()=>{const v=F('t').value.trim();if(!v)return err('Write something, or delete it.');t.t=v;t.s=fromHM(F('s').value)},
+    sheet({title:'Edit task',body:field('Task','t',t.t)+field('Time (optional)','s',toHM(t.s),'type="time"')+rmSelect('rm',t.rm,'At the time')+`<p class="mute" style="margin-top:0">Reminders need a time.</p>`,
+      onSave:()=>{const v=F('t').value.trim();if(!v)return err('Write something, or delete it.');t.t=v;t.s=fromHM(F('s').value);t.rm=F('rm').value;
+        if(hasRm(t.rm)&&t.s==null)return err('Set a time for the reminder, or choose No reminder.');if(hasRm(t.rm))askPermission()},
       onDelete:()=>{day.tasks=day.tasks.filter(x=>x!==t);delete day.h['t'+t.id]}});
   },
   habits(){
-    listSheet({title:'Habits',items:C.habits,fields:[['t','Habit']],extra:hideBox('habits'),
-      onSave:out=>{C.habits=out.map(o=>({id:o.id,t:o.t}));applyHide('habits')}});
+    listSheet({title:'Habits',items:C.habits,fields:[['t','Habit'],['at','Remind at','time']],extra:`<p class="mute" style="margin-top:0">Set a time to get a daily reminder (skipped once the habit is ticked).</p>`+hideBox('habits'),
+      onSave:out=>{C.habits=out.map(o=>({id:o.id,t:o.t,at:o.at||''}));applyHide('habits');if(C.habits.some(h=>h.at))askPermission()}});
   },
   workout(){
     sheet({title:'Workouts by day',
@@ -386,8 +431,13 @@ const EDIT={
       onSave:()=>{const g=+F('g').value;if(!(g>0&&g<=12))return err('Enter hours between 1 and 12.');C.sleepGoal=g;applyHide('sleep')}});
   },
   water(){
-    sheet({title:'Water',body:`<div class="two">${field('Glasses a day','g',C.waterGoal,'type="number" min="1" max="20" inputmode="numeric"')}${field('Glass size (ml)','ml',C.glassMl,'type="number" min="50" max="2000" step="50" inputmode="numeric"')}</div>`+hideBox('water'),
-      onSave:()=>{const g=Math.round(+F('g').value),ml=Math.round(+F('ml').value);if(!(g>=1&&g<=20))return err('Glasses: 1 to 20.');if(!(ml>=50))return err('Glass size: at least 50 ml.');C.waterGoal=g;C.glassMl=ml;applyHide('water')}});
+    const wr=C.waterRm;
+    sheet({title:'Water',body:`<div class="two">${field('Glasses a day','g',C.waterGoal,'type="number" min="1" max="20" inputmode="numeric"')}${field('Glass size (ml)','ml',C.glassMl,'type="number" min="50" max="2000" step="50" inputmode="numeric"')}</div>`+
+      `<label class="check plain"><input type="checkbox" name="won"${wr.on?' checked':''}><span>Remind me to drink</span></label>`+
+      `<div class="two" style="margin-top:8px"><label class="fld"><span>Every</span><select class="in" name="wev">${[1,1.5,2,3,4].map(h=>`<option value="${h}"${+wr.every===h?' selected':''}>${h} h</option>`).join('')}</select></label><span></span></div>`+
+      `<div class="two">${field('From','wfr',wr.from,'type="time"')}${field('Until','wto',wr.to,'type="time"')}</div>`+hideBox('water'),
+      onSave:()=>{const g=Math.round(+F('g').value),ml=Math.round(+F('ml').value);if(!(g>=1&&g<=20))return err('Glasses: 1 to 20.');if(!(ml>=50))return err('Glass size: at least 50 ml.');C.waterGoal=g;C.glassMl=ml;applyHide('water');
+        Object.assign(wr,{on:F('won').checked?1:0,every:+F('wev').value,from:F('wfr').value||'08:00',to:F('wto').value||'20:00'});if(wr.on)askPermission()}});
   },
   counter(){
     const c=C.counter;
@@ -404,6 +454,23 @@ const EDIT={
     sheet({title:'Edit goal',body:field('Goal','t',g.t)+field('Area','a',g.a,'list="areaList" placeholder="e.g. Money"')+`<datalist id="areaList">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>`,
       onSave:()=>{const t=F('t').value.trim();if(!t)return err('Write the goal, or delete it.');g.t=t;g.a=F('a').value.trim()||'Other'},
       onDelete:()=>{S.goals.splice(+i,1)}});
+  },
+  deadline(id,title){
+    const dl=S.deadlines.find(x=>x.id===id),x=dl?clone(dl):{t:title||'',due:'',time:'',note:'',rm:['1','0'],rmAt:'08:00'};
+    sheet({title:dl?'Edit deadline':'New deadline',
+      body:field('What is due','t',x.t,'placeholder="e.g. HCI assignment"')+
+        `<div class="two">${field('Due date','due',x.due,'type="date"')}${field('Due time (optional)','time',x.time,'type="time"')}</div>`+
+        field('Notes','note',x.note,'placeholder="Optional"')+
+        `<div class="fld"><span>Remind me</span><div class="days">${DL_RM.map(r=>`<label class="dchip"><input type="checkbox" name="r${r[0]}"${(x.rm||[]).includes(r[0])?' checked':''}>${r[1]}</label>`).join('')}</div></div>`+
+        `<div class="two">${field('Reminder time','rmAt',x.rmAt||'08:00','type="time"')}<span></span></div>`+
+        `<p class="mute" style="margin-top:0">"Days before" and "On the day" reminders go off at the reminder time.</p>`,
+      onSave:()=>{const t=F('t').value.trim();if(!t)return err('Say what is due.');const due=F('due').value;if(!due)return err('Pick a due date.');
+        const rm=DL_RM.map(r=>r[0]).filter(k=>F('r'+k).checked);const time=F('time').value;
+        if(rm.includes('due')&&!time)return err('"At the due time" needs a due time.');
+        const o={t,due,time,note:F('note').value.trim(),rm,rmAt:F('rmAt').value||'08:00'};
+        if(dl)Object.assign(dl,o);else S.deadlines.push(Object.assign({id:uid(),done:0},o));
+        if(rm.length)askPermission()},
+      onDelete:dl?()=>{S.deadlines=S.deadlines.filter(d=>d!==dl)}:null});
   },
   profile(){
     sheet({title:'You',body:field('Name','n',C.name)+field('Place','p',C.place),onSave:()=>{C.name=F('n').value.trim();C.place=F('p').value.trim()}});
@@ -423,20 +490,20 @@ function renderHeader(){
   $('brandName').textContent=C.name||'Planner';
 }
 function renderTimeline(){
-  const ev=eventsOn(w).map(e=>({key:'e'+e.id,id:e.id,type:'event',s:e.s,e:e.e,label:label(e,w)}));
-  const ts=D.tasks.map(t=>({key:'t'+t.id,id:t.id,type:'task',s:t.s,label:t.t}));
+  const ev=eventsOn(w).map(e=>({key:'e'+e.id,id:e.id,type:'event',s:e.s,e:e.e,label:label(e,w),rm:e.rm}));
+  const ts=D.tasks.map(t=>({key:'t'+t.id,id:t.id,type:'task',s:t.s,label:t.t,rm:t.s!=null?t.rm:''}));
   const P=ev.concat(ts).sort((a,b)=>(a.s??99)-(b.s??99));let done=0;
   $('timeline').innerHTML=P.length?P.map(p=>{const ck=D.h[p.key];if(ck)done++;
     const live=p.type==='event'&&hr>=p.s&&hr<p.e;
     const time=p.type==='event'?`${fmt(p.s)} – ${fmt(p.e)}`:p.s!=null?`${fmt(p.s)} · task`:'Anytime · task';
-    return `<label class="check"${live?' style="background:var(--chip);border-radius:16px;padding-inline:10px"':''}><input type="checkbox" data-h="${p.key}"${ck?' checked':''}><span style="flex:1"><b>${esc(p.label)}</b><br><small class="mute">${time}${live?' · now':''}</small></span><button type="button" class="ib" data-edit="${p.type}" data-id="${esc(p.id)}" aria-label="Edit ${esc(p.label)}">✎</button></label>`}).join('')
+    return `<label class="check"${live?' style="background:var(--chip);border-radius:16px;padding-inline:10px"':''}><input type="checkbox" data-h="${p.key}"${ck?' checked':''}><span style="flex:1"><b>${esc(p.label)}</b><br><small class="mute">${time}${live?' · now':''}${C.rmOn&&hasRm(p.rm)?' · 🔔':''}</small></span><button type="button" class="ib" data-edit="${p.type}" data-id="${esc(p.id)}" aria-label="Edit ${esc(p.label)}">✎</button></label>`}).join('')
     :`<div class="empty">Nothing planned today. Add a task below or a repeating event.</div>`;
   $('planCount').textContent=`${done} of ${P.length} done`;
 }
-$('taskForm').onsubmit=e=>{e.preventDefault();const v=$('taskIn').value.trim();if(!v)return;D.tasks.push({id:uid(),t:v,s:fromHM($('taskTime').value)});$('taskIn').value='';$('taskTime').value='';save();renderTimeline();renderWeek()};
+$('taskForm').onsubmit=e=>{e.preventDefault();const v=$('taskIn').value.trim();if(!v)return;const ts=fromHM($('taskTime').value);D.tasks.push({id:uid(),t:v,s:ts,rm:ts!=null?'0':''});if(ts!=null)askPermission();$('taskIn').value='';$('taskTime').value='';save();renderTimeline();renderWeek()};
 
 function renderHabits(){let n=0;
-  $('habits').innerHTML=C.habits.length?C.habits.map(h=>{if(D.h[h.id])n++;return `<label class="check"><input type="checkbox" data-h="${esc(h.id)}"${D.h[h.id]?' checked':''}><span>${esc(h.t)}</span></label>`}).join(''):`<div class="empty">No habits yet. Tap Edit to add some.</div>`;
+  $('habits').innerHTML=C.habits.length?C.habits.map(h=>{if(D.h[h.id])n++;return `<label class="check"><input type="checkbox" data-h="${esc(h.id)}"${D.h[h.id]?' checked':''}><span>${esc(h.t)}${C.rmOn&&h.at?`<small class="mute"> · 🔔 ${fmt(fromHM(h.at))}</small>`:''}</span></label>`}).join(''):`<div class="empty">No habits yet. Tap Edit to add some.</div>`;
   $('habTag').textContent=`${n}/${C.habits.length}`}
 
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.h;if(!k)return;D.h[k]=e.target.checked;save();renderTimeline();renderHabits();renderWeekStrip()});
@@ -497,7 +564,7 @@ function renderWeek(){
   const starts=ds.flatMap(d=>items(d).map(i=>i.s));
   const H0=Math.max(0,Math.min(5,...starts.map(Math.floor))),H1=24,PX=44;
   let h=`<div class="wkh" style="border-left:0"></div>`;
-  h+=ds.map(d=>`<div class="wkh${key(d)===tk?' now':''}"><small class="mute">${DAYS[d.getDay()]}</small><b>${d.getDate()}</b></div>`).join('');
+  h+=ds.map(d=>{const n=S.deadlines.filter(x=>!x.done&&x.due===iso(d)).length;return `<div class="wkh${key(d)===tk?' now':''}"><small class="mute">${DAYS[d.getDay()]}</small><b>${d.getDate()}</b>${n?`<a href="#deadlines">⚑ ${n} due</a>`:''}</div>`}).join('');
   h+=`<div>${[...Array(H1-H0)].map((_,i)=>`<div class="hr">${(H0+i)%12||12}${H0+i<12?'a':'p'}</div>`).join('')}</div>`;
   h+=ds.map(d=>`<div class="col">${[...Array(H1-H0)].map(()=>`<div class="hr"></div>`).join('')}${items(d).map(p=>`<div class="ev ${p.k}" role="button" tabindex="0" data-edit="${p.edit}" data-id="${esc(p.id)}" data-day="${p.day}" style="top:${(p.s-H0)*PX+2}px;height:${Math.max((p.e-p.s)*PX-4,22)}px"><b>${esc(p.t)}</b>${p.e-p.s>=0.9?fmt(p.s):''}</div>`).join('')}</div>`).join('');
   $('wkg').innerHTML=h;
@@ -542,8 +609,89 @@ function renderMe(){
 $('resetDay').onclick=()=>sheet({title:'Reset today?',body:`<p style="margin-top:0">This clears today's ticks, water, sleep and counter. Tasks, schedule and goals stay.</p>`,
   delLabel:'Reset today',onDelete:()=>{Object.assign(D,{h:{},water:0,sleep:6,read:0})}});
 
-function renderAll(){renderHeader();renderTimeline();renderHabits();renderWorkout();gauge();water();counter();renderWeekStrip();applyCards();renderWeek();renderGoals();renderMe()}
-save();renderAll();show();
+/* ---------- deadlines ---------- */
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parseISO=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const sod=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const dlDays=x=>Math.round((parseISO(x.due)-sod())/864e5);
+const dlPast=x=>{const n=dlDays(x);if(n<0)return true;if(n>0)return false;return !!x.time&&Date.now()>parseISO(x.due).getTime()+fromHM(x.time)*36e5};
+function dlCount(x){const n=dlDays(x);
+  if(dlPast(x))return [n<0?`${-n} day${n===-1?'':'s'} late`:'Overdue','late'];
+  if(n===0)return ['Due today','soon'];if(n===1)return ['Tomorrow','soon'];if(n===2)return ['in 2 days','soon'];
+  return [n<14?`in ${n} days`:n<60?`in ${Math.round(n/7)} weeks`:`in ${Math.round(n/30)} months`,''];}
+function dlWhen(x){const d=parseISO(x.due);
+  return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',...(d.getFullYear()!==now.getFullYear()?{year:'numeric'}:{})})+(x.time?' · '+fmt(fromHM(x.time)):'');}
+const dlSorted=()=>S.deadlines.slice().sort((a,b)=>(a.due+(a.time||'99')).localeCompare(b.due+(b.time||'99')));
+function dlRow(x){const [c,cls]=dlCount(x);
+  return `<div class="check dl"><input type="checkbox" data-dl="${esc(x.id)}" aria-label="Mark done"${x.done?' checked':''}><span${x.done?' style="color:var(--mute);text-decoration:line-through"':''}><b>${esc(x.t)}</b><small>${dlWhen(x)}${x.note?' · '+esc(x.note):''}${C.rmOn&&!x.done&&(x.rm||[]).length?' · 🔔':''}</small></span>${x.done?'<span></span>':`<span class="pill ${cls}">${c}</span>`}<button type="button" class="ib" data-edit="deadline" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.t)}">✎</button></div>`}
+function renderDeadlines(){
+  const all=dlSorted(),open=all.filter(x=>!x.done),done=all.filter(x=>x.done).reverse();
+  $('dlList').innerHTML=open.length?open.map(dlRow).join(''):`<div class="empty">Nothing due. Add a deadline below, or use + New deadline for times and reminders.</div>`;
+  $('dlDoneWrap').hidden=!done.length;$('dlDoneSum').textContent=`Done (${done.length})`;$('dlDone').innerHTML=done.map(dlRow).join('');
+  const nx=open.find(x=>!dlPast(x))||open[0];
+  if(nx){const n=dlDays(nx),past=dlPast(nx);
+    $('dlNext').innerHTML=`<div class="big">${past?'Late':n===0?'Today':n}</div><div class="mute">${past?dlCount(nx)[0]:n===0?(nx.time?'due at '+fmt(fromHM(nx.time)):'due today'):n===1?'day to go':'days to go'}</div><p style="margin:14px 0 0"><b>${esc(nx.t)}</b><br><span class="mute">${dlWhen(nx)}</span></p>`}
+  else $('dlNext').innerHTML=`<div class="empty">No deadlines coming up.</div>`;
+  const top=open.slice(0,4);
+  $('dlToday').innerHTML=top.length?top.map(x=>{const [c,cls]=dlCount(x);return `<div class="check" style="cursor:default"><span style="flex:1"><b>${esc(x.t)}</b><br><small class="mute">${dlWhen(x)}</small></span><span class="pill ${cls}">${c}</span></div>`}).join('')+(open.length>4?`<p class="mute" style="margin:8px 0 0">+${open.length-4} more</p>`:'')
+    :`<div class="empty">Nothing due. <a href="#deadlines" style="color:inherit">Add a deadline</a>.</div>`;
+}
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.dl;if(id==null)return;const x=S.deadlines.find(d=>d.id===id);if(!x)return;x.done=e.target.checked?1:0;save();renderDeadlines();renderWeek()});
+$('dlForm').onsubmit=e=>{e.preventDefault();const t=$('dlIn').value.trim(),due=$('dlDate').value;if(!t)return;
+  if(!due){EDIT.deadline(null,t);return}
+  S.deadlines.push({id:uid(),t,due,time:'',note:'',rm:['1','0'],rmAt:'08:00',done:0});$('dlIn').value='';$('dlDate').value='';save();renderDeadlines();renderWeek();askPermission()};
+
+/* ---------- reminders (scheduled by the Android app) ---------- */
+let rmCount=0;
+const h32=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%2000000000+2};
+const minsTxt=m=>m>=60?`${+(m/60).toFixed(1)} h`:`${m} min`;
+function buildReminders(){
+  if(!C.rmOn)return [];
+  const out=[],base=sod(),T=Date.now();
+  const at=(day,h,minBefore)=>{const H=Math.floor(h),M=Math.round((h-H)*60);return new Date(day.getFullYear(),day.getMonth(),day.getDate(),H,M-(minBefore||0)).getTime()};
+  for(let i=0;i<14;i++){
+    const day=new Date(base.getFullYear(),base.getMonth(),base.getDate()+i),dow=day.getDay(),dk=key(day),dd=S.days[dk],ticked=k=>!!(dd&&dd.h&&dd.h[k]);
+    C.events.forEach(e=>{if(!e.d.includes(dow)||!hasRm(e.rm)||ticked('e'+e.id))return;const m=+e.rm;
+      out.push({k:'e'+e.id+dk,at:at(day,e.s,m),title:label(e,dow),body:(m?`In ${minsTxt(m)}`:'Starting now')+` · ${fmt(e.s)} – ${fmt(e.e)}`,view:'today'})});
+    C.habits.forEach(h=>{if(!h.at||ticked(h.id))return;out.push({k:'h'+h.id+dk,at:at(day,fromHM(h.at)),title:'Habit check',body:h.t,view:'today'})});
+    const wr=C.waterRm;
+    if(wr.on&&!(i===0&&D.water>=C.waterGoal)){for(let t=fromHM(wr.from),end=fromHM(wr.to);t<=end+1e-9;t+=Math.max(.5,+wr.every||2))
+      out.push({k:'w'+dk+t,at:at(day,t),title:'Water',body:`Time for a glass. Goal: ${C.waterGoal} today.`,view:'today'})}
+    ((dd&&dd.tasks)||[]).forEach(t=>{if(t.s==null||!hasRm(t.rm)||ticked('t'+t.id))return;const m=+t.rm;
+      out.push({k:'t'+t.id,at:at(day,t.s,m),title:t.t,body:(m?`In ${minsTxt(m)}`:'Now')+` · ${fmt(t.s)}`,view:'today'})});
+  }
+  S.deadlines.forEach(x=>{if(x.done||!x.due)return;const d=parseISO(x.due);
+    (x.rm||[]).forEach(r=>{let when,body;
+      if(r==='due'){if(!x.time)return;when=at(d,fromHM(x.time));body='Due now'}
+      else{const n=+r;when=at(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n),fromHM(x.rmAt||'08:00'));
+        body=n===0?`Due today${x.time?' at '+fmt(fromHM(x.time)):''}`:n===1?`Due tomorrow${x.time?' at '+fmt(fromHM(x.time)):''}`:`Due in ${n} days · ${dlWhen(x)}`}
+      out.push({k:'d'+x.id+r,at:when,title:'Deadline: '+x.t,body,view:'deadlines'})})});
+  return out.filter(r=>r.at>T+3000).sort((a,b)=>a.at-b.at).slice(0,300).map(r=>({id:h32(r.k+r.at),at:r.at,title:r.title,body:r.body,view:r.view}));
+}
+function syncReminders(){const L=buildReminders();rmCount=L.length;if(APP){try{Android.sync(JSON.stringify(L))}catch(e){}}renderReminders()}
+const perm=()=>{try{return APP?Android.permission():'web'}catch(e){return 'web'}};
+function askPermission(){if(APP&&C.rmOn&&perm()==='ask')Android.requestPermission()}
+window.onNotifPermission=()=>renderReminders();
+function renderReminders(){
+  const st=perm();let h;
+  if(!C.rmOn)h=`Reminders are off.`;
+  else if(st==='web')h=`Reminders go off in the Deadline Android app. You can still set them up here.`;
+  else if(st==='granted')h=`Notifications on · <b>${rmCount}</b> reminder${rmCount===1?'':'s'} set.`+(Android.exact&&!Android.exact()?`<br><span class="mute">This phone may deliver them a few minutes late.</span>`:'');
+  else if(st==='ask')h=`Deadline needs your OK to send notifications.<div class="row" style="margin-top:10px"><button class="prim" data-act="ask">Allow notifications</button></div>`;
+  else h=`Notifications are blocked for Deadline.<div class="row" style="margin-top:10px"><button class="prim" data-act="settings">Open notification settings</button></div>`;
+  if(APP&&C.rmOn&&st==='granted')h+=`<div class="row" style="margin-top:10px"><button data-act="test">Send a test</button><button data-act="battery">Battery settings</button></div><p class="mute" style="margin:8px 0 0">Reminders late or missing? Let Deadline run in the background in battery settings (some phones call it Autostart).</p>`;
+  $('rmStatus').innerHTML=`<div class="rmstat">${h}</div>`;
+  $('rmOn').checked=!!C.rmOn;
+  $('rmDef').innerHTML=RM.map(r=>`<option value="${r[0]}"${String(C.rmDefault)===r[0]?' selected':''}>${r[1]}</option>`).join('');
+}
+$('rmStatus').addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a||!APP)return;
+  ({ask:()=>Android.requestPermission(),settings:()=>Android.openSettings(),test:()=>Android.test(),battery:()=>Android.openBattery()})[a.dataset.act]()});
+$('rmOn').onchange=e=>{C.rmOn=e.target.checked?1:0;save();renderAll();if(C.rmOn)askPermission()};
+$('rmDef').onchange=e=>{C.rmDefault=e.target.value;save()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncReminders()});
+
+function renderAll(){renderHeader();renderTimeline();renderHabits();renderWorkout();gauge();water();counter();renderWeekStrip();applyCards();renderWeek();renderGoals();renderMe();renderDeadlines();renderReminders()}
+save();renderAll();show();syncReminders();
 }
 </script>
 </body>
