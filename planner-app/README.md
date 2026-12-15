@@ -27,6 +27,16 @@ Everything on the Today screen is editable from the app; tap **Edit** on a card 
 - **Intro**: the red line comes in from the left, the D-line from the right, and they meet in the middle. Tap to skip. Turn it off in Me → Intro.
 - **Hide cards** you don't use: "Hide this card" in its editor, or Me → Today screen.
 
+## Accounts, sign-in and colours (v5)
+
+- **Intro → sign in → dashboard.** The D intro plays, the logo slides up, and the sign-in screen rises in. After a PIN, password or fingerprint, the Today screen animates in.
+- **Several people, one phone.** Anyone can tap *Create an account*. Each account has its own empty planner (stored under its own key), its own PIN or password, its own reminders and its own login history. Nobody sees anyone else's data.
+- **Set-up for new people:** name → PIN or password → fingerprint (optional) → colours → what to track (deadlines, habits, mood, focus timer, water, sleep, workout, counter, weekly medals) → starter habits → water/sleep goals and one big goal.
+- **Your existing data** moves into the first account, which becomes the *phone owner*. The owner can remove other accounts but can't open them.
+- **Fingerprint** can be linked to one account only, because Android can't tell whose finger it is.
+- **Colours:** each account picks Auto/Light/Dark and an accent (Graphite, Ocean, Forest, Violet, Ember, Rose), in sign-up or later in *Me → Colours*. The status bar follows.
+- **New tracker cards:** Mood (5 faces plus a one-line note, shown on the week strip), Focus timer (15/25/50 min, with a notification when done), habit streaks, and a 4-week habit history on the Week tab.
+
 ## How reminders work
 
 The page works out every reminder for the next 14 days (deadlines: all of them) and passes the list to
@@ -36,6 +46,8 @@ are worked out again each time the app opens, so open it at least once every two
 Android 13+ asks for notification permission the first time a reminder is turned on.
 
 ## Privacy & legal notes
+
+- Accounts are local to the phone: no server and no internet permission. Data is kept separate per account but is **not encrypted**; the lock keeps people out of the app, not out of a rooted phone.
 
 - All data stays on the phone. The app has no `INTERNET` permission, no accounts, no analytics and no ads.
 - The PIN is stored as a salted, iterated SHA-256 hash, never in plain form. The lock doesn't encrypt the data itself.

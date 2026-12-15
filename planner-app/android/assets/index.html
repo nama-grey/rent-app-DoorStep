@@ -105,31 +105,82 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(3px)}
 .wkh a{display:block;font-size:11px;color:var(--mute);text-decoration:none;font-weight:700;margin-top:4px}
 details.done summary{cursor:pointer;color:var(--mute);font-weight:700;padding:10px 0;min-height:44px}
 .rmstat{padding:12px 14px;border-radius:16px;background:var(--chip);margin:0 0 12px}
-/* intro */
-#intro{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;transition:opacity .35s}
-#intro.out{opacity:0;pointer-events:none}
-#intro svg{width:min(100vw,560px);height:auto;overflow:visible}
-#intro .iword{position:absolute;left:0;right:0;top:calc(50% + min(26vw,150px));text-align:center;font-weight:800;font-size:22px;letter-spacing:.32em;text-transform:uppercase;opacity:0;transition:opacity .5s}
-#intro.word .iword{opacity:1}
-/* lock */
-html.locked .app{visibility:hidden}
-#lock{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center}
-#lock .lmark{width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,#f2f3f5,#8c8f95);display:grid;place-items:center;color:#1c1d20;font-weight:800;font-size:28px;position:relative;margin-bottom:16px}
-#lock .lmark::after{content:"";position:absolute;left:16px;right:16px;bottom:10px;height:3px;border-radius:2px;background:var(--red)}
-#lock h2{font-size:26px;margin:0 0 6px}
+/* gate: intro, sign in, sign up */
+#gate{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(60vw 50vh at 85% 0%,var(--bg2),transparent 70%),radial-gradient(50vw 50vh at 0% 100%,var(--bg2),transparent 70%),var(--bg);transition:opacity .55s ease}
+#gate.leaving{opacity:0;pointer-events:none}
+#gate.instant,#gate.instant *{transition:none!important}
+.gbrand{flex:none;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:height .85s cubic-bezier(.65,0,.35,1)}
+#gLogo{display:block;width:min(100vw,560px);height:auto;overflow:visible;transition:width .85s cubic-bezier(.65,0,.35,1),transform .55s ease}
+.iword{font-weight:800;font-size:22px;letter-spacing:.32em;text-transform:uppercase;opacity:0;margin-top:calc(min(100vw,560px) * -.2);transition:opacity .5s,font-size .85s,margin .85s}
+#gate.word .iword{opacity:1}
+#gate.settled .gbrand{height:calc(176px + env(safe-area-inset-top))}
+#gate.settled #gLogo{width:150px}
+#gate.settled .iword{font-size:11px;margin-top:-30px}
+#gate.leaving #gLogo{transform:scale(1.15)}
+.gbody{width:min(440px,100%);padding:0 22px calc(30px + env(safe-area-inset-bottom));text-align:center;opacity:0;transform:translateY(30px);transition:opacity .5s .35s,transform .75s .35s cubic-bezier(.2,.7,.3,1)}
+#gate.settled .gbody{opacity:1;transform:none}
+.gstep{animation:stepIn .45s cubic-bezier(.2,.7,.3,1)}
+@keyframes stepIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.gbody h2{font-size:26px;margin:4px 0 6px}
+.accts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.acct{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px 10px;border-radius:22px;background:var(--glass2);border:1px solid var(--line);font-weight:700;min-height:124px}
+.av{width:52px;height:52px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:18px;background:linear-gradient(145deg,#f2f3f5,#8c8f95);color:#1c1d20;flex:none}
+.av.add{background:var(--chip);color:var(--ink);font-size:26px}
+.av.big{width:64px;height:64px;font-size:22px;margin-bottom:8px}
+.av.sm{width:36px;height:36px;font-size:13px}
+.gact{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.wide{width:100%}
+.pwf{display:flex;gap:8px;margin-top:20px}.pwf .in{flex:1}
+.gfoot{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.choice{display:block;width:100%;text-align:left;border-radius:20px;padding:16px 18px;background:var(--glass2);border:1px solid var(--line);margin-top:12px}
+.choice b{display:block;font-size:17px}.choice span{color:var(--mute);font-size:14px}
+html.gated .app{visibility:hidden}
+html.fadeout body{opacity:0;transition:opacity .25s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+html.entering .view.on .head,html.entering .view.on .card{animation:rise .75s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i,0) * 70ms + 150ms)}
+html.entering nav.side{animation:rise .75s cubic-bezier(.2,.7,.3,1) both .1s}
 .dots{display:flex;gap:14px;justify-content:center;margin:22px 0 8px;min-height:18px}
 .dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mute)}
 .dots i.on{background:var(--ink);border-color:var(--ink)}
 .dots i.opt{border-style:dashed;opacity:.6}
 .dots.shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-.keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center;margin-top:14px}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center;margin-top:12px}
 .keys button{width:76px;height:76px;border-radius:50%;font-size:28px;font-weight:600;padding:0;background:var(--glass2);border:1px solid var(--line)}
 .keys button.k0{background:transparent;border:0;font-size:22px}
 .keys button:disabled{opacity:.35}
-.lerr{color:var(--bad);font-size:15px;min-height:22px;margin:4px 0 0;font-weight:600}
-.lfoot{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
-/* logins */
+.lerr{color:var(--bad);font-size:15px;min-height:22px;margin:6px 0 0;font-weight:600}
+/* colour schemes (each account picks its own) */
+html[data-accent=graphite]{--acc:light-dark(#2e3034,#f4f5f7);--acc-ink:light-dark(#fff,#151619);--bg:light-dark(#d9dadd,#141517);--bg2:light-dark(#c4c6ca,#2a2c30)}
+html[data-accent=ocean]{--acc:light-dark(#1f5fbf,#8ab8ff);--acc-ink:light-dark(#fff,#151619);--bg:light-dark(#dbe2ec,#11161f);--bg2:light-dark(#c2d1e8,#1b2a42)}
+html[data-accent=forest]{--acc:light-dark(#2c6a3d,#86d69d);--acc-ink:light-dark(#fff,#151619);--bg:light-dark(#dae3dc,#111813);--bg2:light-dark(#c1d5c5,#1d3324)}
+html[data-accent=violet]{--acc:light-dark(#5b3fa8,#bca6ff);--acc-ink:light-dark(#fff,#151619);--bg:light-dark(#e0dcec,#15131c);--bg2:light-dark(#cdc3e8,#2a2242)}
+html[data-accent=ember]{--acc:light-dark(#a84a14,#ffae78);--acc-ink:light-dark(#fff,#151619);--bg:light-dark(#ebe0d7,#1b1511);--bg2:light-dark(#e0c7b2,#3a2618)}
+html[data-accent=rose]{--acc:light-dark(#a82c63,#ff93c3);--acc-ink:light-dark(#fff,#151619);--bg:light-dark(#ecdbe2,#1b1217);--bg2:light-dark(#e0bfce,#3a1c2b)}
+.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.sw{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--chip);border:2px solid transparent;cursor:pointer;font-weight:600;font-size:14px;min-height:48px;text-align:left}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw i{width:24px;height:24px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px var(--line)}
+.sw:has(input:checked){border-color:var(--ink);background:var(--glass2)}
+.sw:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:6px;background:var(--chip);border-radius:999px;padding:4px;margin-top:4px}
+.seg label{flex:1;text-align:center;border-radius:999px;padding:9px 0;font-weight:700;font-size:14px;cursor:pointer;min-height:40px;box-sizing:border-box}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--acc);color:var(--acc-ink)}
+.seg label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:420px){.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* mood, focus, habit history */
+.moods{display:flex;justify-content:space-between;gap:6px}
+.moods button{flex:1;font-size:26px;padding:8px 0;min-height:56px;border-radius:18px;background:var(--chip);border:2px solid transparent}
+.moods button[aria-pressed=true]{border-color:var(--acc);background:var(--glass2)}
+.ftime{font-size:clamp(48px,9vw,64px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.hh{display:grid;grid-template-columns:minmax(80px,1.2fr) minmax(0,3fr) 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.hh:first-child{border-top:0}
+.hh .cells{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));gap:2px}
+.hh .cells i{aspect-ratio:1;border-radius:3px;background:var(--chip)}
+.hh .cells i.on{background:var(--ink)}
+.hh .cells i.td{outline:1.5px solid var(--mute);outline-offset:1px}
+/* logins *//* logins */
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media(max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{background:var(--chip);border-radius:20px;padding:14px 16px}
@@ -145,20 +196,15 @@ html.locked .app{visibility:hidden}
 </style>
 </head>
 <body>
-<div id="intro" aria-hidden="true">
-  <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet">
-    <path id="inkD" d="M640 260 L200 260 L140 260 L140 110 L200 110 C245 110 266 140 266 185 C266 230 245 260 200 260" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linejoin="round"/>
-    <path id="redL" d="M-240 284 L262 284" fill="none" stroke="var(--red)" stroke-width="10"/>
-  </svg>
-  <div class="iword">Deadline</div>
-</div>
-<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT" hidden>
-  <div class="lmark" aria-hidden="true">D</div>
-  <h2 id="lockT"></h2><div class="mute" id="lockSub"></div>
-  <div class="dots" id="lockDots" aria-hidden="true"></div>
-  <p class="lerr" id="lockErr" role="alert"></p>
-  <div class="keys" id="keys"></div>
-  <div class="lfoot" id="lockFoot"></div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gT">
+  <div class="gbrand" aria-hidden="true">
+    <svg id="gLogo" viewBox="0 0 400 400">
+      <path id="inkD" d="M640 260 L200 260 L140 260 L140 110 L200 110 C245 110 266 140 266 185 C266 230 245 260 200 260" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linejoin="round"/>
+      <path id="redL" d="M-240 284 L262 284" fill="none" stroke="var(--red)" stroke-width="10"/>
+    </svg>
+    <div class="iword">Deadline</div>
+  </div>
+  <div class="gbody" id="gBody"></div>
 </div>
 <div class="app">
 <nav class="side card" aria-label="Sections">
@@ -187,6 +233,19 @@ html.locked .app{visibility:hidden}
     <article class="card s5" data-card="deadlines">
       <div class="ct"><h3>Deadlines</h3><a class="edit" href="#deadlines" style="text-decoration:none;display:inline-flex;align-items:center">See all</a></div>
       <div id="dlToday"></div>
+    </article>
+
+    <article class="card s5" data-card="mood">
+      <div class="ct"><h3>Mood</h3><span class="pill" id="moodTag">How's today?</span></div>
+      <div class="moods" id="moods"></div>
+      <input class="in" id="moodLine" placeholder="One line about today (optional)" aria-label="One line about today" style="width:100%;margin-top:12px">
+    </article>
+
+    <article class="card s5" data-card="focus">
+      <div class="ct"><h3>Focus timer</h3><span class="pill" id="focusTag"></span></div>
+      <div class="ftime" id="fTime">25:00</div>
+      <p class="mute" id="fNote" style="margin:6px 0 12px"></p>
+      <div class="row" id="fBtns"></div>
     </article>
 
     <article class="card s5" data-card="sleep">
@@ -258,6 +317,7 @@ html.locked .app{visibility:hidden}
     <span class="pill"><i style="border:1.5px solid var(--acc)"></i>One-off task</span>
   </div>
   <p class="mute" style="margin:12px 4px">Tap an event to change its time, days or name, or to delete it.</p>
+  <article class="card" style="margin-top:16px"><div class="ct"><h3>Habit history</h3><span class="pill">last 4 weeks</span></div><div id="habHist"></div></article>
 </section>
 
 <!-- DEADLINES -->
@@ -297,15 +357,16 @@ html.locked .app{visibility:hidden}
 
 <!-- LOGINS -->
 <section class="view" id="v-logins">
-  <div class="head"><div><div class="mute"><a href="#me" style="color:inherit">← Me</a> · Who opened Deadline, and when</div><h1>Logins</h1></div><span class="pill" id="lockPill"></span></div>
+  <div class="head"><div><div class="mute"><a href="#me" style="color:inherit">← Me</a> · Your sign-ins on this phone</div><h1>Logins</h1></div><span class="pill" id="lockPill"></span></div>
   <div class="grid">
     <article class="card s12"><div class="tiles" id="tiles"></div></article>
     <article class="card s8 chart"><div class="ct"><h3>Last 14 days</h3>
-      <div class="row" style="gap:12px"><span class="mute" style="display:inline-flex;gap:6px;align-items:center"><i style="width:12px;height:12px;border-radius:3px;background:var(--ink)"></i>Logins</span><span class="mute" style="display:inline-flex;gap:6px;align-items:center"><i style="width:12px;height:12px;border-radius:3px;background:var(--red)"></i>✕ Failed</span></div></div>
-      <svg id="lchart" viewBox="0 0 560 190" width="100%" role="img" aria-label="Logins and failed attempts per day, last 14 days"></svg>
+      <div class="row" style="gap:12px"><span class="mute" style="display:inline-flex;gap:6px;align-items:center"><i style="width:12px;height:12px;border-radius:3px;background:var(--ink)"></i>Sign-ins</span><span class="mute" style="display:inline-flex;gap:6px;align-items:center"><i style="width:12px;height:12px;border-radius:3px;background:var(--red)"></i>✕ Failed</span></div></div>
+      <svg id="lchart" viewBox="0 0 560 190" width="100%" role="img" aria-label="Sign-ins and failed attempts per day, last 14 days"></svg>
       <p class="mute" id="lread" style="margin:6px 0 0">Tap a day to see its numbers.</p></article>
-    <article class="card s4"><div class="ct"><h3>App lock</h3></div><div id="lockSet"></div></article>
-    <article class="card s12"><div class="ct"><h3>Recent activity</h3><button class="edit" id="clearLog">Clear history</button></div><div id="loglist"></div></article>
+    <article class="card s4"><div class="ct"><h3>Your account</h3></div><div id="lockSet"></div></article>
+    <article class="card s8"><div class="ct"><h3>Recent activity</h3><button class="edit" id="clearLog">Clear history</button></div><div id="loglist"></div></article>
+    <article class="card s4"><div class="ct"><h3>Accounts on this phone</h3></div><div id="acctList"></div></article>
   </div>
 </section>
 
@@ -319,10 +380,10 @@ html.locked .app{visibility:hidden}
       <label class="fld" style="margin-top:8px"><span>Default reminder for new events</span><select class="in" id="rmDef" style="max-width:320px"></select></label>
       <p class="mute" style="margin:0">Repeating reminders are set two weeks ahead each time you open Deadline. Open it at least once every two weeks to keep them going.</p>
     </article>
-    <article class="card s6"><div class="ct"><h3>Logins & app lock</h3><a class="edit" href="#logins" style="text-decoration:none;display:inline-flex;align-items:center">Dashboard</a></div>
+    <article class="card s6"><div class="ct"><h3>Account & logins</h3><a class="edit" href="#logins" style="text-decoration:none;display:inline-flex;align-items:center">Dashboard</a></div>
       <div id="meLock"></div></article>
     <article class="card s6"><div class="ct"><h3>Intro</h3></div>
-      <label class="check plain"><input type="checkbox" id="introOn"><span>Play the D intro when Deadline opens</span></label>
+      <label class="check plain"><input type="checkbox" id="introOn"><span>Play the D intro when Deadline opens (all accounts)</span></label>
       <button type="button" id="introReplay" style="margin-top:8px">Play it now</button></article>
     <article class="card s6"><div class="ct"><h3>Rhythm</h3><button class="edit" data-edit="rhythm">Edit</button></div>
       <div id="rhythm"></div></article>
@@ -331,17 +392,21 @@ html.locked .app{visibility:hidden}
     <article class="card s6"><div class="ct"><h3>Today screen</h3></div>
       <p class="mute" style="margin-top:0">Turn off the cards you don't use.</p>
       <div id="cardToggles"></div></article>
+    <article class="card s6"><div class="ct"><h3>Colours</h3><span class="pill">just for you</span></div>
+      <p class="mute" style="margin:0 0 8px">Pick light or dark and an accent. Other people on this phone keep their own.</p>
+      <div id="lookPick"></div></article>
     <article class="card s12 legal"><div class="ct"><h3>Privacy & legal</h3></div>
-      <p><b>Everything in Deadline stays on this phone.</b> The app has no internet permission, no accounts, no ads and no tracking. It sends nothing to anyone, including the person who made it.</p>
+      <p><b>Everything in Deadline stays on this phone.</b> The app has no internet permission, no online accounts, no ads and no tracking. It sends nothing to anyone, including the person who made it.</p>
       <ul>
-        <li><b>PIN:</b> stored only as a salted, scrambled code (SHA-256), never as the digits.</li>
-        <li><b>Fingerprint:</b> checked by Android itself. Deadline never sees or stores your fingerprint; Android only answers yes or no.</li>
-        <li><b>Login history:</b> records only the time and whether an unlock worked. No photos, location or identity of whoever tried. You can clear it at any time.</li>
-        <li><b>Notifications:</b> while the app lock is on, reminders show only "Deadline reminder" on the lock screen. The details appear once the phone is unlocked.</li>
-        <li><b>What the lock does not do:</b> it stops people opening Deadline, but it doesn't encrypt your data. Keep your phone's own screen lock on.</li>
+        <li><b>Accounts are local.</b> Each person who signs up on this phone gets a separate, empty planner. It opens only with their PIN, password or fingerprint, and other accounts never see it.</li>
+        <li><b>PINs and passwords</b> are stored only as salted, scrambled codes (SHA-256), never as what was typed.</li>
+        <li><b>Fingerprint:</b> checked by Android itself. Deadline never sees or stores a fingerprint; Android only answers yes or no. Only one account can use it, because Android can't tell whose finger it is.</li>
+        <li><b>Login history</b> records only times and whether a sign-in worked, and each person sees only their own. No photos, location or identity of whoever tried.</li>
+        <li><b>The phone owner</b> (the first account) can remove other accounts, for example if someone forgets their PIN, but can't open them.</li>
+        <li><b>Notifications</b> show only "Deadline reminder" on the lock screen. If several people use this phone, reminders start with the account's name.</li>
+        <li><b>What the lock doesn't do:</b> data isn't encrypted, so someone with technical access to the phone could read it. Keep the phone's own screen lock on.</li>
         <li><b>Font:</b> Manrope © The Manrope Project Authors, used under the SIL Open Font License 1.1 (<a href="fonts/OFL.txt" style="color:inherit">read the licence</a>).</li>
-      </ul>
-      <p class="mute">If you share Deadline with others, each person's data stays on their own phone. You never receive it.</p></article>
+      </ul></article>
     <article class="card s6"><div class="ct"><h3>Reset</h3></div>
       <p class="mute" style="margin-top:0">Clears today's ticks, water, sleep and the counter. Your tasks, schedule and goals stay.</p>
       <button id="resetDay">Reset today</button></article>
@@ -360,12 +425,32 @@ html.locked .app{visibility:hidden}
 </dialog>
 
 <script>
-{
-const K='nama-planner-2027';
+/* Colour scheme: light / dark / follow the phone, plus an accent. Saved per account; the last one is
+   remembered (just the colours, nothing personal) so the sign-in screen matches before anyone signs in. */
+const Look=(()=>{const T={graphite:['Graphite','#2e3034','#f4f5f7','#d9dadd','#141517'],ocean:['Ocean','#1f5fbf','#8ab8ff','#dbe2ec','#11161f'],forest:['Forest','#2c6a3d','#86d69d','#dae3dc','#111813'],violet:['Violet','#5b3fa8','#bca6ff','#e0dcec','#15131c'],ember:['Ember','#a84a14','#ffae78','#ebe0d7','#1b1511'],rose:['Rose','#a82c63','#ff93c3','#ecdbe2','#1b1217']};
+  const h=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');let cur={mode:'auto',accent:'graphite'};
+  const norm=l=>({mode:['auto','light','dark'].includes(l&&l.mode)?l.mode:'auto',accent:T[l&&l.accent]?l.accent:'graphite'});
+  const dark=()=>cur.mode==='dark'||(cur.mode==='auto'&&mq.matches);
+  function bars(){try{if(window.Android&&Android.bars){const t=T[cur.accent];Android.bars(dark(),dark()?t[4]:t[3])}}catch(e){}}
+  function apply(l){cur=norm(l);h.dataset.accent=cur.accent;h.style.colorScheme=cur.mode==='auto'?'light dark':cur.mode;bars();return cur}
+  function saved(){try{return norm(JSON.parse(localStorage.getItem('deadline-look')))}catch(e){return norm()}}
+  function remember(l){try{localStorage.setItem('deadline-look',JSON.stringify(norm(l)))}catch(e){}}
+  function picker(l,pre){l=norm(l);pre=pre||'lk';
+    return `<div class="seg" role="radiogroup" aria-label="Light or dark">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(m=>`<label><input type="radio" name="${pre}m" value="${m[0]}"${l.mode===m[0]?' checked':''}>${m[1]}</label>`).join('')}</div>
+      <div class="swatches" role="radiogroup" aria-label="Accent colour">${Object.keys(T).map(k=>`<label class="sw"><input type="radio" name="${pre}a" value="${k}"${l.accent===k?' checked':''}><i style="background:light-dark(${T[k][1]},${T[k][2]})"></i>${T[k][0]}</label>`).join('')}</div>`}
+  function read(root,pre){pre=pre||'lk';const q=n=>(root.querySelector(`input[name="${pre}${n}"]:checked`)||{}).value;return norm({mode:q('m'),accent:q('a')})}
+  mq.addEventListener('change',bars);
+  apply(saved());
+  return {apply,saved,remember,picker,read,get:()=>cur}})();
+</script>
+<script>
+/* The planner for one signed-in account. Each account's data lives under its own key. */
+function startPlanner(UID){
+const K='deadline-u-'+UID;
 let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 let syncT;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){};clearTimeout(syncT);syncT=setTimeout(syncReminders,700)};
-const APP=!!(window.Android&&window.Android.sync);
+const APP=Auth.APP;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -381,7 +466,7 @@ D.tasks=D.tasks||[];
 const ALL=[0,1,2,3,4,5,6];
 const DEF={
   name:'Nama',place:'Kansenshi, Ndola',
-  cards:{deadlines:1,sleep:1,water:1,workout:1,counter:1,habits:1,strip:1},
+  cards:{deadlines:1,mood:1,focus:1,sleep:1,water:1,workout:1,counter:1,habits:1,strip:1},
   rmOn:1,rmDefault:'10',intro:1,waterRm:{on:0,every:2,from:'08:00',to:'20:00'},
   sleepGoal:7,waterGoal:6,glassMl:250,medal:5,
   counter:{title:'Reading',tag:'manhwa · manhua',unit:'chapters today',cap:5,note:'Cap 5 a day so study comes first'},
@@ -405,13 +490,13 @@ const DEF={
   fun:[{t:'Call of Duty Mobile'},{t:'Manhwa & manhua'},{t:'Anime'},{t:'YouTube podcasts'}]
 };
 const C=S.cfg=Object.assign(clone(DEF),S.cfg||{});
+Look.apply(C.look);Look.remember(C.look);
 C.cards=Object.assign({},DEF.cards,C.cards);
 C.counter=Object.assign({},DEF.counter,C.counter);
 C.waterRm=Object.assign({},DEF.waterRm,C.waterRm);
 S.deadlines=S.deadlines||[];
-S.sec=Object.assign({on:0,hash:'',salt:'',len:4,bio:0,after:60,fails:0,until:0},S.sec);
-S.logins=S.logins||[];
-const CARDS=[['deadlines','Deadlines'],['sleep','Sleep'],['water','Water'],['workout','Workout'],['counter','Counter (reading)'],['habits','Habits'],['strip','This week']];
+delete S.sec;delete S.logins;
+const CARDS=[['deadlines','Deadlines'],['mood','Mood'],['focus','Focus timer'],['sleep','Sleep'],['water','Water'],['workout','Workout'],['counter','Counter (reading)'],['habits','Habits'],['strip','This week']];
 const KINDS=[['study','Study'],['class','Class'],['gym','Training'],['maybe','Maybe (dashed)'],['other','Other']];
 const RM=[['','No reminder'],['0','At the start'],['5','5 min before'],['10','10 min before'],['15','15 min before'],['30','30 min before'],['60','1 hour before'],['120','2 hours before']];
 const rmSelect=(name,val,first='At the start')=>`<label class="fld"><span>Reminder</span><select class="in" name="${name}">${RM.map(r=>`<option value="${r[0]}"${String(val??'')===r[0]?' selected':''}>${r[0]==='0'?first:r[1]}</option>`).join('')}</select></label>`;
@@ -558,7 +643,7 @@ const EDIT={
       onDelete:dl?()=>{S.deadlines=S.deadlines.filter(d=>d!==dl)}:null});
   },
   profile(){
-    sheet({title:'You',body:field('Name','n',C.name)+field('Place','p',C.place),onSave:()=>{C.name=F('n').value.trim();C.place=F('p').value.trim()}});
+    sheet({title:'You',body:field('Name','n',C.name)+field('Place','p',C.place),onSave:()=>{C.name=F('n').value.trim();C.place=F('p').value.trim();if(C.name)Auth.rename(C.name)}});
   },
   rhythm(){listSheet({title:'Rhythm',items:C.rhythm,fields:[['t','What'],['v','When']],onSave:out=>{C.rhythm=out.map(o=>({t:o.t,v:o.v||''}))}})},
   fun(){listSheet({title:'Free time',items:C.fun,fields:[['t','Activity']],onSave:out=>{C.fun=out.map(o=>({t:o.t}))}})},
@@ -588,10 +673,10 @@ function renderTimeline(){
 $('taskForm').onsubmit=e=>{e.preventDefault();const v=$('taskIn').value.trim();if(!v)return;const ts=fromHM($('taskTime').value);D.tasks.push({id:uid(),t:v,s:ts,rm:ts!=null?'0':''});if(ts!=null)askPermission();$('taskIn').value='';$('taskTime').value='';save();renderTimeline();renderWeek()};
 
 function renderHabits(){let n=0;
-  $('habits').innerHTML=C.habits.length?C.habits.map(h=>{if(D.h[h.id])n++;return `<label class="check"><input type="checkbox" data-h="${esc(h.id)}"${D.h[h.id]?' checked':''}><span>${esc(h.t)}${C.rmOn&&h.at?`<small class="mute"> · 🔔 ${fmt(fromHM(h.at))}</small>`:''}</span></label>`}).join(''):`<div class="empty">No habits yet. Tap Edit to add some.</div>`;
+  $('habits').innerHTML=C.habits.length?C.habits.map(h=>{if(D.h[h.id])n++;return `<label class="check"><input type="checkbox" data-h="${esc(h.id)}"${D.h[h.id]?' checked':''}><span>${esc(h.t)}${(()=>{const n=streakOf(h.id);return n>=2?`<small class="mute"> · ${n}-day streak</small>`:''})()}${C.rmOn&&h.at?`<small class="mute"> · 🔔 ${fmt(fromHM(h.at))}</small>`:''}</span></label>`}).join(''):`<div class="empty">No habits yet. Tap Edit to add some.</div>`;
   $('habTag').textContent=`${n}/${C.habits.length}`}
 
-document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.h;if(!k)return;D.h[k]=e.target.checked;save();renderTimeline();renderHabits();renderWeekStrip()});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.h;if(!k)return;D.h[k]=e.target.checked;save();renderTimeline();renderHabits();renderWeekStrip();renderHabHist()});
 
 function renderWorkout(){
   const [n,o]=workout(w);$('wkName').textContent=n||'Rest day';$('wkNote').textContent=o;
@@ -627,7 +712,7 @@ function score(d){if(!d)return 0;return Object.values(d.h||{}).filter(Boolean).l
 function renderWeekStrip(){
   const mon=new Date(now);mon.setDate(now.getDate()-((w+6)%7));let run=0;
   $('medals').innerHTML=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const sc=score(S.days[key(d)]),good=sc>=C.medal,today=key(d)===tk;
-    return `<div><div class="mute">${DAYS[d.getDay()]}</div><div style="margin:6px auto;width:clamp(30px,8vw,46px);aspect-ratio:1;border-radius:50%;background:${good?'linear-gradient(145deg,#f4f5f7,#8d9096)':'var(--chip)'};${today?'outline:2px solid var(--acc);outline-offset:3px':''}"></div><small class="mute">${sc} ticks</small></div>`}).join('');
+    return `<div><div class="mute">${DAYS[d.getDay()]}</div><div style="margin:6px auto;width:clamp(30px,8vw,46px);aspect-ratio:1;border-radius:50%;background:${good?'linear-gradient(145deg,#f4f5f7,#8d9096)':'var(--chip)'};${today?'outline:2px solid var(--acc);outline-offset:3px':''}"></div><small class="mute">${sc} ticks</small>${(S.days[key(d)]||{}).mood?`<div aria-label="mood" style="font-size:18px">${MOODS[S.days[key(d)].mood-1][0]}</div>`:''}</div>`}).join('');
   for(let i=0;i<60;i++){const d=new Date(now);d.setDate(now.getDate()-i);if(score(S.days[key(d)])>=C.medal)run++;else if(i>0)break}
   $('streak').textContent=`Streak ${run} d · ${C.medal}+ ticks earns a medal`;
 }
@@ -745,15 +830,16 @@ function buildReminders(){
     ((dd&&dd.tasks)||[]).forEach(t=>{if(t.s==null||!hasRm(t.rm)||ticked('t'+t.id))return;const m=+t.rm;
       out.push({k:'t'+t.id,at:at(day,t.s,m),title:t.t,body:(m?`In ${minsTxt(m)}`:'Now')+` · ${fmt(t.s)}`,view:'today'})});
   }
+  if(S.focus&&S.focus.end>T)out.push({k:'focus'+S.focus.end,at:S.focus.end,title:'Focus session done',body:`${S.focus.len} minutes. Take a short break.`,view:'today'});
   S.deadlines.forEach(x=>{if(x.done||!x.due)return;const d=parseISO(x.due);
     (x.rm||[]).forEach(r=>{let when,body;
       if(r==='due'){if(!x.time)return;when=at(d,fromHM(x.time));body='Due now'}
       else{const n=+r;when=at(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n),fromHM(x.rmAt||'08:00'));
         body=n===0?`Due today${x.time?' at '+fmt(fromHM(x.time)):''}`:n===1?`Due tomorrow${x.time?' at '+fmt(fromHM(x.time)):''}`:`Due in ${n} days · ${dlWhen(x)}`}
       out.push({k:'d'+x.id+r,at:when,title:'Deadline: '+x.t,body,view:'deadlines'})})});
-  return out.filter(r=>r.at>T+3000).sort((a,b)=>a.at-b.at).slice(0,300).map(r=>({id:h32(r.k+r.at),at:r.at,title:r.title,body:r.body,view:r.view,priv:SEC.on?1:0}));
+  return out.filter(r=>r.at>T+3000).sort((a,b)=>a.at-b.at).slice(0,300).map(r=>({id:h32(UID+r.k+r.at),at:r.at,title:(Auth.multi()?(C.name||'').split(' ')[0]+' · ':'')+r.title,body:r.body,view:r.view,priv:1}));
 }
-function syncReminders(){const L=buildReminders();rmCount=L.length;if(APP){try{Android.sync(JSON.stringify(L))}catch(e){}}renderReminders()}
+function syncReminders(){const L=buildReminders();rmCount=L.length;if(APP){try{Android.syncUser(UID,JSON.stringify(L))}catch(e){}}renderReminders()}
 const perm=()=>{try{return APP?Android.permission():'web'}catch(e){return 'web'}};
 function askPermission(){if(APP&&C.rmOn&&perm()==='ask')Android.requestPermission()}
 window.onNotifPermission=()=>renderReminders();
@@ -775,7 +861,106 @@ $('rmOn').onchange=e=>{C.rmOn=e.target.checked?1:0;save();renderAll();if(C.rmOn)
 $('rmDef').onchange=e=>{C.rmDefault=e.target.value;save()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncReminders()});
 
-/* ---------- app lock + login history ---------- */
+/* ---------- habits: streaks & history ---------- */
+function streakOf(id){let n=0;for(let i=0;i<400;i++){const d=new Date(now);d.setDate(now.getDate()-i);const x=S.days[key(d)];if(x&&x.h&&x.h[id])n++;else if(i>0)break}return n}
+function renderHabHist(){
+  const ds=[...Array(28)].map((_,i)=>{const d=new Date(now);d.setDate(now.getDate()-27+i);return d});
+  $('habHist').innerHTML=C.habits.length?C.habits.map(h=>{let n=0;const cells=ds.map(d=>{const on=!!((S.days[key(d)]||{}).h||{})[h.id];if(on)n++;return `<i class="${on?'on':''}${key(d)===tk?' td':''}" title="${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}: ${on?'done':'not done'}"></i>`}).join('');
+    return `<div class="hh"><span><b style="font-size:14px">${esc(h.t)}</b><br><small class="mute">${streakOf(h.id)} day streak</small></span><div class="cells" role="img" aria-label="${esc(h.t)}: done ${n} of the last 28 days">${cells}</div><b style="text-align:right">${Math.round(n/28*100)}%</b></div>`}).join('')
+    :`<div class="empty">Add habits on the Today screen to see their history here.</div>`}
+
+/* ---------- mood ---------- */
+const MOODS=[['😞','Rough'],['🙁','Meh'],['😐','Okay'],['🙂','Good'],['😄','Great']];
+function renderMood(){$('moods').innerHTML=MOODS.map((m,i)=>`<button type="button" data-mood="${i+1}" aria-label="${m[1]}" aria-pressed="${D.mood===i+1}">${m[0]}</button>`).join('');
+  $('moodTag').textContent=D.mood?MOODS[D.mood-1][1]:"How's today?";$('moodLine').value=D.line||''}
+$('moods').onclick=e=>{const b=e.target.closest('[data-mood]');if(!b)return;const v=+b.dataset.mood;D.mood=D.mood===v?0:v;save();renderMood();renderWeekStrip()};
+$('moodLine').oninput=e=>{D.line=e.target.value;save()};
+
+/* ---------- focus timer (keeps time while the app is closed; a reminder fires at the end) ---------- */
+let fTick=0;
+function creditFocus(){const f=S.focus;if(!f||f.end>Date.now())return;const dk=key(new Date(f.end)),dd=S.days[dk]=S.days[dk]||{h:{},water:0,sleep:6,read:0,tasks:[]};
+  dd.focus=(dd.focus||0)+f.len;dd.sessions=(dd.sessions||0)+1;S.focus=null;save()}
+function renderFocus(){creditFocus();clearInterval(fTick);const f=S.focus;
+  const mins=D.focus||0,ses=D.sessions||0;$('focusTag').textContent=`${mins} min today`;
+  if(f){const draw=()=>{const left=Math.max(0,f.end-Date.now());if(!left){renderFocus();return}const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);$('fTime').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`};
+    draw();fTick=setInterval(draw,1000);$('fNote').textContent=`Focusing until ${new Date(f.end).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}. You'll get a reminder when it's done.`;
+    $('fBtns').innerHTML=`<button type="button" data-f="stop">Stop</button>`}
+  else{$('fTime').textContent='25:00';$('fNote').textContent=ses?`${ses} session${ses===1?'':'s'} done today. Nice.`:'Put your phone down and work on one thing.';
+    $('fBtns').innerHTML=[15,25,50].map(n=>`<button type="button" class="${n===25?'prim':''}" data-f="${n}">${n} min</button>`).join('')}}
+$('fBtns').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;
+  if(b.dataset.f==='stop'){const f=S.focus;if(f){const done=Math.floor((Date.now()-(f.end-f.len*60000))/60000);if(done>=1){D.focus=(D.focus||0)+done}}S.focus=null}
+  else{const n=+b.dataset.f;S.focus={end:Date.now()+n*60000,len:n};askPermission()}
+  save();renderFocus()};
+
+/* ---------- account & login history (stored by the Auth module) ---------- */
+const LOGTXT={unlock:m=>m==='fingerprint'?'Signed in with fingerprint':m==='password'?'Signed in with password':'Signed in with PIN',fail:m=>m==='fingerprint'?'Fingerprint not recognised':m==='password'?'Wrong password':'Wrong PIN',lockout:m=>`Locked out for ${m||30} s after 5 wrong tries`,signup:()=>'Account created',signout:()=>'Signed out','cred-change':m=>m==='password'?'Password changed':'PIN changed','pin-set':()=>'App lock turned on','pin-change':()=>'PIN changed','lock-off':()=>'App lock turned off','bio-on':()=>'Fingerprint turned on','bio-off':()=>'Fingerprint turned off',cleared:()=>'History cleared'};
+const isIn=x=>x.k==='unlock',isBad=x=>x.k==='fail'||x.k==='lockout';
+function when(t){const d=new Date(t),td=sod(),dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()),n=Math.round((td-dd)/864e5),hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  return n===0?`Today ${hm}`:n===1?`Yesterday ${hm}`:`${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} ${hm}`}
+function ago(t){const s=(Date.now()-t)/1000;return s<90?'just now':s<3600?`${Math.round(s/60)} min ago`:s<86400?`${Math.round(s/3600)} h ago`:`${Math.round(s/86400)} d ago`}
+const methodTxt=u=>`${u.kind==='password'?'Password':`PIN (${u.len} digits)`}${u.bio&&Auth.bioOK()?' + fingerprint':''}`;
+function renderLogins(){
+  const me=Auth.user();if(!me)return;
+  const L=Auth.logins(),wk=Date.now()-7*864e5,ins=L.filter(isIn),prev=ins.length>1?ins[ins.length-2]:null;
+  let run=0;for(let i=0;i<400;i++){const a=sod().getTime()-i*864e5,b=a+864e5;if(ins.some(x=>x.t>=a&&x.t<b))run++;else if(i>0)break}
+  $('lockPill').textContent=`${me.name} · ${methodTxt(me)}`;
+  $('tiles').innerHTML=[[prev?ago(prev.t):'–','Previous sign-in'],[L.filter(x=>isIn(x)&&x.t>wk).length,'Sign-ins, last 7 days'],[L.filter(x=>x.k==='fail'&&x.t>wk).length,'Failed tries, last 7 days'],[run,'Days in a row']]
+    .map(t=>`<div class="tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+  const days=[...Array(14)].map((_,i)=>{const a=sod().getTime()-(13-i)*864e5,b=a+864e5;return {d:new Date(a),ok:L.filter(x=>isIn(x)&&x.t>=a&&x.t<b).length,bad:L.filter(x=>x.k==='fail'&&x.t>=a&&x.t<b).length}});
+  const max=Math.max(1,...days.map(d=>d.ok+d.bad)),X0=30,Y0=10,PH=140,BW=26,STEP=(560-X0)/14;
+  const top=(x,y1,h)=>`<path d="M${x},${y1+h} V${y1+Math.min(4,h)} Q${x},${y1} ${x+Math.min(4,h)},${y1} H${x+BW-Math.min(4,h)} Q${x+BW},${y1} ${x+BW},${y1+Math.min(4,h)} V${y1+h} Z"`;
+  let g=`<line x1="${X0}" x2="560" y1="${Y0+PH}" y2="${Y0+PH}" stroke="var(--line)"/><text x="0" y="${Y0+8}" font-size="11" fill="var(--mute)">${max}</text><line x1="${X0}" x2="560" y1="${Y0}" y2="${Y0}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
+  days.forEach((d,i)=>{const x=X0+i*STEP+(STEP-BW)/2,hOk=d.ok/max*PH,hBad=d.bad/max*PH,gap=d.ok&&d.bad?2:0;
+    if(d.ok)g+=d.bad?`<rect x="${x}" y="${Y0+PH-hOk}" width="${BW}" height="${hOk}" fill="var(--ink)"/>`:top(x,Y0+PH-hOk,hOk)+` fill="var(--ink)"/>`;
+    if(d.bad)g+=top(x,Y0+PH-hOk-gap-hBad,hBad)+` fill="var(--red)"/>`;
+    const today=i===13;g+=`<text x="${x+BW/2}" y="${Y0+PH+18}" text-anchor="middle" font-size="11" fill="${today?'var(--ink)':'var(--mute)'}" font-weight="${today?800:500}">${i%2&&!today?'':d.d.getDate()}</text>`;
+    g+=`<rect class="hit" data-i="${i}" x="${X0+i*STEP}" y="0" width="${STEP}" height="${Y0+PH+24}"><title>${d.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}: ${d.ok} sign-ins, ${d.bad} failed</title></rect>`});
+  $('lchart').innerHTML=g;$('lchart').onclick=e=>{const r=e.target.closest('[data-i]');if(!r)return;const d=days[+r.dataset.i];
+    $('lread').textContent=`${d.d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}: ${d.ok} sign-in${d.ok===1?'':'s'} · ${d.bad} failed`};
+  const bo=Auth.bioOwner();
+  const bioHtml=Auth.bioOK()?(bo&&bo.id!==me.id?`<p class="mute">Fingerprint is linked to ${esc(bo.name)}'s account. Android can't tell whose finger it is, so only one account can use it.</p>`
+      :`<label class="check plain"><input type="checkbox" id="bioOn"${me.bio?' checked':''}><span>Sign in with fingerprint</span></label>`)
+    :APP?`<p class="mute">To use fingerprint, set one up in your phone's settings first (Android 10 or newer).</p>`:'';
+  $('lockSet').innerHTML=`<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><span class="av">${esc(Auth.initials(me.name))}</span><div><b>${esc(me.name)}</b><div class="mute">${methodTxt(me)}${me.owner?' · phone owner':''}</div></div></div>${bioHtml}
+    <label class="fld" style="margin-top:8px"><span>Ask again after leaving the app for</span><select class="in" id="lockAfter">${[[0,'Immediately'],[30,'30 seconds'],[60,'1 minute'],[300,'5 minutes'],[900,'15 minutes']].map(o=>`<option value="${o[0]}"${Auth.after===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+    <div class="row"><button type="button" class="prim" id="lockNow">Lock</button><button type="button" id="signOut">Sign out</button><button type="button" id="credChange">Change ${me.kind==='password'?'password':'PIN'}</button></div>
+    <button type="button" class="danger" id="delMe" style="margin-top:8px;padding-inline:0">Delete my account</button>`;
+  const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
+  on('lockNow',()=>Auth.lock());on('signOut',()=>Auth.signOut());on('credChange',()=>Auth.changeCred());on('delMe',()=>Auth.deleteSelf());
+  if($('bioOn'))$('bioOn').onchange=e=>{const v=e.target.checked;e.target.checked=!v;Auth.setBio(v,()=>renderLogins())};
+  $('lockAfter').onchange=e=>{Auth.after=+e.target.value};
+  const us=Auth.users();
+  $('acctList').innerHTML=us.map(u=>`<div class="lg" style="grid-template-columns:36px minmax(0,1fr) auto"><span class="av sm">${esc(Auth.initials(u.name))}</span><span><b>${esc(u.name)}</b><br><small class="mute">${[u.me?'You':'',u.owner?'Phone owner':'',u.bio?'Fingerprint':''].filter(Boolean).join(' · ')||'Account'}</small></span>${me.owner&&!u.me?`<button type="button" class="danger" data-rm="${esc(u.id)}">Remove</button>`:'<span></span>'}</div>`).join('')+
+    `<button type="button" id="addAcct" style="margin-top:10px">+ Add someone</button><p class="mute" style="margin:8px 0 0">Each account has its own empty planner and its own PIN or password.${me.owner?' As the phone owner you can remove accounts, but you can\'t open them.':''}</p>`;
+  $('acctList').onclick=e=>{const r=e.target.closest('[data-rm]');if(r)Auth.removeUser(r.dataset.rm);if(e.target.id==='addAcct')Auth.addAccount()};
+  const rec=L.slice(-40).reverse();
+  $('loglist').innerHTML=rec.length?rec.map(x=>`<div class="lg"><span class="ic${isBad(x)?' bad':''}" aria-hidden="true">${isBad(x)?'✕':isIn(x)?'✓':'•'}</span><span>${esc((LOGTXT[x.k]||(()=>x.k))(x.m))}</span><span class="mute">${when(x.t)}</span></div>`).join(''):`<div class="empty">No activity yet.</div>`;
+}
+$('clearLog').onclick=()=>Auth.clearLog();
+function renderMeLock(){const me=Auth.user();if(!me)return;const L=Auth.logins(),wk=Date.now()-7*864e5;
+  $('meLock').innerHTML=`<div style="display:flex;gap:12px;align-items:center"><span class="av">${esc(Auth.initials(me.name))}</span><div><b>${esc(me.name)}</b><div class="mute">${methodTxt(me)}</div></div></div><p>${L.filter(x=>isIn(x)&&x.t>wk).length} sign-ins and ${L.filter(x=>x.k==='fail'&&x.t>wk).length} failed tries this week.</p><div class="row"><a class="prim" href="#logins" style="display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:999px;text-decoration:none">Open dashboard</a><button type="button" id="meSignOut">Sign out</button></div>`;
+  $('meSignOut').onclick=()=>Auth.signOut();$('introOn').checked=!!Auth.intro}
+$('introOn').onchange=e=>{Auth.intro=e.target.checked};
+function renderLook(){$('lookPick').innerHTML=Look.picker(C.look,'me')}
+$('lookPick').onchange=()=>{C.look=Look.read($('lookPick'),'me');save();Look.apply(C.look);Look.remember(C.look)};
+$('introReplay').onclick=()=>Auth.replayIntro();
+
+function renderAll(){renderHeader();renderTimeline();renderHabits();renderWorkout();gauge();water();counter();renderWeekStrip();applyCards();renderWeek();renderGoals();renderMe();renderDeadlines();renderReminders();renderMeLock();renderMood();renderFocus();renderHabHist();renderLook();if(location.hash==='#logins')renderLogins()}
+window.onAuthChange=()=>{renderMeLock();if(location.hash==='#logins')renderLogins()};
+save();renderAll();show();syncReminders();
+}
+</script>
+<script>
+/* ===================== Accounts & sign-in gate ===================== */
+const Auth=(()=>{
+const AK='deadline-accounts',SS=sessionStorage,html=document.documentElement;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const APP=!!(window.Android&&window.Android.syncUser);
+let A=null;try{A=JSON.parse(localStorage.getItem(AK))}catch(e){}
+A=Object.assign({users:[],after:60,intro:1,logins:[]},A||{});
+const saveA=()=>{try{localStorage.setItem(AK,JSON.stringify(A))}catch(e){}};
 function sha256(str){
   const bytes=new TextEncoder().encode(str);
   const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
@@ -792,148 +977,226 @@ function sha256(str){
   }
   return Array.from(H,x=>x.toString(16).padStart(8,'0')).join('');
 }
-const hashPin=(pin,salt)=>{let h='';for(let i=0;i<2000;i++)h=sha256(salt+'|'+h+'|'+pin);return h};
+const hashSecret=(s,salt)=>{let h='';for(let i=0;i<2000;i++)h=sha256(salt+'|'+h+'|'+s);return h};
 const newSalt=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-const SEC=S.sec;
 const bioOK=()=>{try{return APP&&!!Android.bioStatus&&Android.bioStatus()==='ok'}catch(e){return false}};
-function logEvent(k,m){S.logins.push({t:Date.now(),k,m:m||''});if(S.logins.length>500)S.logins.splice(0,S.logins.length-500);save();if(location.hash==='#logins')renderLogins();renderMeLock()}
+const user=id=>A.users.find(u=>u.id===id);
+const bioUser=()=>A.users.find(u=>u.bio);
+const initials=n=>(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const first=n=>(n||'').trim().split(/\s+/)[0]||'there';
 
-const pad={mode:null,buf:'',first:'',done:null};
-let introPlaying=false,lockTimer=0;
-const PADTXT={unlock:['Welcome back','Enter your PIN'],verify:["Confirm it's you",'Enter your current PIN'],setup1:['Choose a PIN','4 to 6 digits'],setup2:['Enter it again','So we know it\'s right']};
-function openPad(mode,done){pad.mode=mode;pad.buf='';pad.first='';pad.done=done||null;$('lockErr').textContent='';
-  $('lock').hidden=false;document.documentElement.classList.add('locked');renderPad();
-  if((mode==='unlock'||mode==='verify')&&SEC.bio&&bioOK()&&!introPlaying)startBio();}
-function closePad(){pad.mode=null;$('lock').hidden=true;document.documentElement.classList.remove('locked');clearInterval(lockTimer)}
-const lockedOut=()=>SEC.until>Date.now();
-function renderPad(){
-  const m=pad.mode;if(!m)return;
-  $('lockT').textContent=PADTXT[m][0];$('lockSub').textContent=PADTXT[m][1];
-  const setup=m.startsWith('setup'),slots=setup?6:SEC.len;
-  $('lockDots').innerHTML=[...Array(slots)].map((_,i)=>`<i class="${i<pad.buf.length?'on':''}${setup&&i>=4&&i>=pad.buf.length?' opt':''}"></i>`).join('');
-  const out=lockedOut(),bio=(m==='unlock'||m==='verify')&&SEC.bio&&bioOK();
-  $('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-k="${n}"${out?' disabled':''}>${n}</button>`).join('')+
-    (bio?`<button type="button" class="k0" data-k="bio" aria-label="Use fingerprint">☝︎</button>`:`<span></span>`)+
-    `<button type="button" data-k="0"${out?' disabled':''}>0</button><button type="button" class="k0" data-k="del" aria-label="Delete">⌫</button>`;
-  $('lockFoot').innerHTML=m==='unlock'?`<button type="button" class="edit" data-k="forgot">Forgot PIN?</button>`
-    :`<button type="button" data-k="cancel">Cancel</button>`+(m==='setup1'?`<button type="button" class="prim" data-k="next"${pad.buf.length<4?' disabled':''}>Continue</button>`:'');
-  clearInterval(lockTimer);
-  if(out){const tick=()=>{const s=Math.ceil((SEC.until-Date.now())/1000);if(s<=0){clearInterval(lockTimer);$('lockErr').textContent='';renderPad();return}$('lockErr').textContent=`Too many wrong tries. Try again in ${s} s.`};tick();lockTimer=setInterval(tick,1000)}
-}
-function padKey(k){
-  const m=pad.mode;if(!m)return;
-  if(k==='cancel'){closePad();return}
-  if(k==='forgot'){sheet({title:'Forgot your PIN?',body:`<p style="margin-top:0">A PIN can't be recovered. It's only stored on this phone, as a scrambled code.</p><ul style="padding-left:20px"><li>If fingerprint unlock is on, use it, then change your PIN in Me → Logins.</li><li>If not, the only way in is to clear the app's data: phone Settings → Apps → Deadline → Storage → Clear data. <b>This deletes everything in Deadline.</b></li></ul>`});return}
-  if(k==='bio'){startBio();return}
-  if(k==='del'){pad.buf=pad.buf.slice(0,-1);renderPad();return}
-  if(k==='next'){if(pad.buf.length<4){$('lockErr').textContent='Use at least 4 digits.';return}pad.first=pad.buf;pad.buf='';pad.mode='setup2';$('lockErr').textContent='';renderPad();return}
-  if(lockedOut())return;
-  const max=m.startsWith('setup')?6:SEC.len;if(pad.buf.length>=max)return;
-  pad.buf+=k;$('lockErr').textContent='';renderPad();
-  if(m==='setup2'&&pad.buf.length===pad.first.length){
-    if(pad.buf===pad.first){SEC.salt=newSalt();SEC.hash=hashPin(pad.buf,SEC.salt);SEC.len=pad.buf.length;SEC.on=1;SEC.fails=0;SEC.until=0;const d=pad.done;closePad();logEvent('pin-set');syncReminders();if(d)d()}
-    else{pad.mode='setup1';pad.buf='';pad.first='';renderPad();shake();$('lockErr').textContent="Those didn't match. Choose your PIN again."}
-  }else if((m==='unlock'||m==='verify')&&pad.buf.length===SEC.len){
-    if(hashPin(pad.buf,SEC.salt)===SEC.hash){SEC.fails=0;SEC.until=0;const d=pad.done;closePad();if(m==='unlock')logEvent('unlock','pin');else save();if(d)d()}
-    else{SEC.fails++;pad.buf='';logEvent('fail','pin');
-      if(SEC.fails%5===0){SEC.until=Date.now()+30000*2**(SEC.fails/5-1);logEvent('lockout',String(Math.round((SEC.until-Date.now())/1000)))}
-      shake();renderPad();if(!lockedOut()){const left=5-SEC.fails%5;$('lockErr').textContent=`Wrong PIN. ${left} ${left===1?'try':'tries'} before a short lockout.`}}
-  }
-}
-const shake=()=>{const d=$('lockDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')};
-$('lock').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)padKey(b.dataset.k)});
-document.addEventListener('keydown',e=>{if($('lock').hidden||dlg.open)return;if(/^[0-9]$/.test(e.key))padKey(e.key);else if(e.key==='Backspace')padKey('del')});
-function startBio(){if(!bioOK())return;window.onBio=r=>{
-  if(r==='ok'){const m=pad.mode,d=pad.done;SEC.fails=0;SEC.until=0;closePad();if(m==='unlock')logEvent('unlock','fingerprint');else save();if(d)d()}
-  else if(r==='fail')logEvent('fail','fingerprint')};
-  try{Android.bioAuth()}catch(e){}}
-const verify=fn=>SEC.on?openPad('verify',fn):fn();
+/* One-time move of the single-user (v4) planner into the first account, which becomes the phone owner. */
+if(!A.users.length){let old=null;try{old=JSON.parse(localStorage.getItem('nama-planner-2027'))}catch(e){}
+  if(old){const id=uid(),sec=old.sec||{};
+    try{
+      const logs=(old.logins||[]).filter(x=>x.k!=='open').map(x=>Object.assign({},x,{u:id}));
+      delete old.sec;delete old.logins;
+      localStorage.setItem('deadline-u-'+id,JSON.stringify(old));
+      A.users.push({id,name:(old.cfg&&old.cfg.name)||'Me',kind:'pin',hash:sec.on?sec.hash:'',salt:sec.on?sec.salt:'',len:sec.len||4,bio:sec.on&&sec.bio?1:0,fails:0,until:0,created:Date.now(),owner:1});
+      if(sec.after!=null)A.after=sec.after;if(old.cfg&&old.cfg.intro===0)A.intro=0;
+      A.logins=logs;A.last=id;saveA();localStorage.removeItem('nama-planner-2027');
+    }catch(e){A.users=[]}}}
 
-/* sessions: launch, or coming back after the auto-lock time */
-let hiddenAt=0;
-function sessionStart(){if(SEC.on){if(!pad.mode)openPad('unlock')}else logEvent('open')}
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=Date.now();if(SEC.on&&SEC.after===0&&!pad.mode)openPad('unlock');return}
-  const gone=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;
-  if(SEC.on){if(pad.mode==='unlock'){if(SEC.bio&&bioOK())startBio()}else if(gone>=SEC.after*1000)openPad('unlock')}
-  else if(gone>=300000)logEvent('open');
+/* A new person's planner starts empty except for what they chose during setup. */
+const HABIT_IDEAS=['Drink water','Exercise','Read 10 pages','Study 1 hour','Make my bed','Pray or meditate','Journal','Walk 30 min','No phone before bed','Eat fruit or veg','Save money','Tidy for 10 min'];
+const TRACK=[['deadlines','Deadlines',1],['habits','Habits',1],['mood','Mood',1],['focus','Focus timer',1],['water','Water',1],['sleep','Sleep',1],['workout','Workout',0],['counter','A counter',0],['strip','Weekly medals',1]];
+const starter=o=>({cfg:{name:o.name,place:o.place||'',events:[],habits:o.habits.map(t=>({id:uid(),t,at:''})),rhythm:[],fun:[],
+  workouts:{0:['',''],1:['',''],2:['',''],3:['',''],4:['',''],5:['',''],6:['','']},
+  counter:{title:'Counter',tag:'',unit:'today',cap:5,note:''},cards:o.cards,look:o.look||Look.get(),waterGoal:o.water,sleepGoal:o.sleep},goals:o.goals.map(t=>({t,a:'Mine',d:0})),deadlines:[]});
+
+function log(k,m,u){A.logins.push({t:Date.now(),k,m:m||'',u:u||cur});if(A.logins.length>1500)A.logins.splice(0,A.logins.length-1500);saveA();if(window.onAuthChange)window.onAuthChange()}
+const touch=()=>{try{SS.setItem('seen',String(Date.now()))}catch(e){}};
+function reloadFade(){html.classList.add('fadeout');setTimeout(()=>location.replace(location.href.split('#')[0]),280)}
+
+/* ---------- gate (intro + sign in + sign up + setup) ---------- */
+const G=$('gate');let cur=null,st={},tmr=0,introPlaying=false;
+function show(mode,o={}){st=Object.assign({mode,buf:'',first:'',err:''},o);G.hidden=false;G.classList.remove('leaving');html.classList.add('gated');G.classList.add('settled');render();
+  if(mode==='login'&&!introPlaying){const u=user(st.uid);if(u&&u.bio&&bioOK())setTimeout(()=>{if(st.mode==='login'&&st.uid===u.id)startBio()},650)}}
+function hide(){G.classList.add('leaving');html.classList.remove('gated');clearInterval(tmr);st={};setTimeout(()=>{if(G.classList.contains('leaving'))G.hidden=true},560)}
+const dots=(n,filled,opt)=>`<div class="dots" id="gDots" aria-hidden="true">${[...Array(n)].map((_,i)=>`<i class="${i<filled?'on':''}${opt&&i>=4&&i>=filled?' opt':''}"></i>`).join('')}</div>`;
+const keys=(off,bio)=>`<div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-a="k" data-k="${n}"${off?' disabled':''}>${n}</button>`).join('')}${bio?`<button type="button" class="k0" data-a="bio" aria-label="Use fingerprint">☝︎</button>`:'<span></span>'}<button type="button" data-a="k" data-k="0"${off?' disabled':''}>0</button><button type="button" class="k0" data-a="del" aria-label="Delete">⌫</button></div>`;
+const errP=()=>`<p class="lerr" role="alert" id="gErr">${esc(st.err)}</p>`;
+const foot=b=>`<div class="gfoot">${b}</div>`;
+function render(){
+  const m=st.mode,B=$('gBody');clearInterval(tmr);let h='';
+  if(m==='welcome')h=`<h2 id="gT">Welcome to Deadline</h2><p class="mute">Plan your days, build habits and beat your deadlines. Everything stays on this phone.</p><div class="gact"><button type="button" class="prim wide" data-a="new">Create an account</button></div>`;
+  else if(m==='pick')h=`<h2 id="gT">Who's planning today?</h2><p class="mute">Choose your account, or make a new one.</p><div class="accts">${A.users.map(u=>`<button type="button" class="acct" data-a="pick" data-id="${u.id}"><span class="av">${esc(initials(u.name))}</span><span>${esc(u.name)}</span></button>`).join('')}<button type="button" class="acct" data-a="new"><span class="av add">+</span><span>New account</span></button></div>`;
+  else if(m==='login'){const u=user(st.uid),out=u.until>Date.now(),bio=u.bio&&bioOK(),v=st.purpose==='verify';
+    h=`<span class="av big" aria-hidden="true">${esc(initials(u.name))}</span><h2 id="gT">${v?"Confirm it's you":`${st.purpose==='unlock'?'Welcome back':'Hi'}, ${esc(first(u.name))}`}</h2><p class="mute">${u.kind==='pin'?'Enter your PIN':'Enter your password'}${bio?' or use your fingerprint':''}</p>`;
+    h+=u.kind==='pin'?dots(u.len,st.buf.length)+errP()+keys(out,bio)
+      :`<form class="pwf" data-f="login"><input class="in" type="password" id="gPw" autocomplete="current-password" aria-label="Password"${out?' disabled':''}><button class="prim"${out?' disabled':''}>Sign in</button></form>${errP()}${bio?`<button type="button" class="edit" data-a="bio">☝︎ Use fingerprint</button>`:''}`;
+    h+=foot(v?`<button type="button" data-a="cancel">Cancel</button>`:`<button type="button" class="edit" data-a="forgot">Forgot?</button><button type="button" class="edit" data-a="switch">${A.users.length>1?'Switch account':'Other account'}</button>`);
+    if(out){const tick=()=>{const s=Math.ceil((u.until-Date.now())/1000);if(s<=0){clearInterval(tmr);st.err='';render();return}const e=$('gErr');if(e)e.textContent=`Too many wrong tries. Try again in ${s} s.`};setTimeout(tick);tmr=setInterval(tick,1000)}}
+  else if(m==='forgot'){const u=user(st.uid);h=`<h2 id="gT">Forgot your ${u.kind==='pin'?'PIN':'password'}?</h2><div style="text-align:left"><p>It can't be recovered: Deadline only keeps a scrambled code, on this phone.</p><ul style="padding-left:20px"><li>If fingerprint is on for your account, sign in with it, then change your ${u.kind==='pin'?'PIN':'password'} in Me → Logins.</li><li>Otherwise ask the phone owner to remove your account (they can't see inside it), then sign up again.</li></ul></div>${foot(`<button type="button" class="prim" data-a="back">Back</button>`)}`}
+  else if(m==='signup')h=signupHTML();
+  else if(m==='confirm')h=`<h2 id="gT">${esc(st.title)}</h2><p>${st.text}</p><div class="gact"><button type="button" class="danger wide" data-a="yes" style="background:var(--chip)">${esc(st.yes)}</button><button type="button" class="wide" data-a="cancel">Cancel</button></div>`;
+  B.innerHTML=`<div class="gstep">${h}</div>`;
+  const f=B.querySelector('input:not([type=checkbox]):not([disabled])');if(f&&m!=='login')setTimeout(()=>f.focus({preventScroll:true}),50);
+  if(m==='login'&&f&&!introPlaying)setTimeout(()=>f.focus({preventScroll:true}),400);
+}
+function signupHTML(){const s=st.step,pin=st.kind==='pin',cancel=`<button type="button" data-a="cancel">${s==='name'||(s==='kind'&&st.purpose!=='new')?'Cancel':'Back'}</button>`;
+  if(s==='name')return `<h2 id="gT">Create your account</h2><p class="mute">Your planner starts empty. Nobody else on this phone can see it.</p><form data-f="name" style="text-align:left;margin-top:18px"><label class="fld"><span>Your name</span><input class="in" id="gName" autocomplete="name" value="${esc(st.name||'')}" required></label><label class="fld"><span>Where you are (optional)</span><input class="in" id="gPlace" value="${esc(st.place||'')}" placeholder="e.g. Lusaka"></label>${errP()}<div class="gact"><button class="prim wide">Continue</button></div></form>${foot(cancel)}`;
+  if(s==='kind')return `<h2 id="gT">How will you sign in?</h2><p class="mute">${st.purpose==='secure'?`Deadline now has accounts. Choose how ${esc(first(st.name))} signs in.`:st.purpose==='change'?'Choose your new sign-in.':'You can change this later.'}</p><button type="button" class="choice" data-a="kind" data-v="pin"><b>PIN</b><span>4 to 6 digits. Quick to type.</span></button><button type="button" class="choice" data-a="kind" data-v="password"><b>Password</b><span>6 or more characters. Harder to guess.</span></button>${foot(st.purpose==='secure'?'':cancel)}`;
+  if(s==='set'||s==='confirm'){const t=s==='set'?(pin?'Choose a PIN':'Choose a password'):'Enter it again';
+    return `<h2 id="gT">${t}</h2><p class="mute">${s==='set'?(pin?'4 to 6 digits':'At least 6 characters'):'So we know it\'s right'}</p>`+
+      (pin?dots(s==='set'?6:st.first.length,st.buf.length,s==='set')+errP()+keys(false,false)+foot(cancel+(s==='set'?`<button type="button" class="prim" data-a="next"${st.buf.length<4?' disabled':''}>Continue</button>`:''))
+          :`<form class="pwf" data-f="pw"><input class="in" type="password" id="gPw" autocomplete="new-password" aria-label="${t}"><button class="prim">Continue</button></form>${errP()}<label class="check plain" style="justify-content:center;border:0"><input type="checkbox" id="gShow"><span>Show</span></label>${foot(cancel)}`)}
+  if(s==='bio')return `<h2 id="gT">Use your fingerprint too?</h2><p class="mute">Android can't tell whose finger it is, so only turn this on if the fingerprints saved on this phone are yours. Your ${pin?'PIN':'password'} stays as a backup.</p><div class="gact"><button type="button" class="prim wide" data-a="bioYes">Use fingerprint</button><button type="button" class="wide" data-a="bioNo">Not now</button></div>`;
+  if(s==='look')return `<h2 id="gT">Pick your colours</h2><p class="mute">Light or dark, and an accent. You'll see it change as you tap. Change it any time in Me.</p><div id="sLook" style="text-align:left;margin-top:16px">${Look.picker(st.look||{},'su')}</div><div class="gact"><button type="button" class="prim wide" data-a="next">Continue</button></div>${foot(cancel)}`;
+  if(s==='track')return `<h2 id="gT">What do you want to track?</h2><p class="mute">These show on your Today screen. Change them any time in Me.</p><div class="days" style="justify-content:center;margin-top:16px">${TRACK.map(t=>`<label class="dchip"><input type="checkbox" data-t="${t[0]}"${(st.cards?st.cards[t[0]]:t[2])?' checked':''}>${t[1]}</label>`).join('')}</div><div class="gact"><button type="button" class="prim wide" data-a="next">Continue</button></div>${foot(cancel)}`;
+  if(s==='habits'){const all=[...new Set(HABIT_IDEAS.concat(st.habits||[]))];
+    return `<h2 id="gT">Pick a few habits</h2><p class="mute">Start small. You can add, rename or remove them later.</p><div class="days" style="justify-content:center;margin-top:16px" id="gHab">${all.map(t=>`<label class="dchip"><input type="checkbox" data-h="${esc(t)}"${(st.habits||[]).includes(t)?' checked':''}>${esc(t)}</label>`).join('')}</div><form class="pwf" data-f="habit"><input class="in" id="gHabIn" placeholder="Your own habit…" aria-label="Your own habit"><button>Add</button></form><div class="gact"><button type="button" class="prim wide" data-a="next">Continue</button></div>${foot(cancel)}`}
+  if(s==='goals')return `<h2 id="gT">A few daily goals</h2><p class="mute">Rough numbers are fine.</p><form data-f="goals" style="text-align:left;margin-top:16px"><div class="two"><label class="fld"><span>Glasses of water a day</span><input class="in" id="gWater" type="number" min="1" max="20" inputmode="numeric" value="${st.water||8}"></label><label class="fld"><span>Hours of sleep</span><input class="in" id="gSleep" type="number" min="4" max="12" step="0.5" inputmode="decimal" value="${st.sleep||8}"></label></div><label class="fld"><span>One big goal for this year (optional)</span><input class="in" id="gGoal" value="${esc(st.goal||'')}" placeholder="e.g. Pass all my exams"></label>${errP()}<div class="gact"><button class="prim wide">Start planning</button></div></form>${foot(cancel)}`;
+  return '';
+}
+const shake=()=>{const d=$('gDots');if(!d)return;d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')};
+const STEPS_NEW=['name','kind','set','confirm','bio','look','track','habits','goals'];
+function nextStep(){const L=st.purpose==='new'?STEPS_NEW:['kind','set','confirm','bio'];let i=L.indexOf(st.step)+1;
+  if(L[i]==='bio'&&!(bioOK()&&st.purpose!=='change'&&(!bioUser()||bioUser().id===st.uid)))i++;
+  if(i>=L.length){finish();return}st.step=L[i];st.buf='';st.err='';render()}
+function prevStep(){const L=st.purpose==='new'?STEPS_NEW:['kind','set','confirm','bio'];let i=L.indexOf(st.step)-1;
+  if(L[i]==='confirm'||L[i]==='set'){i=L.indexOf('set');st.first=''}if(L[i]==='bio')i=L.indexOf('set');
+  if(i<0||(st.purpose!=='new'&&st.step==='kind')){cancelFlow();return}st.step=L[i];st.buf='';st.err='';render()}
+G.addEventListener('change',e=>{if(st.step==='look'&&e.target.name&&e.target.name.startsWith('su'))Look.apply(Look.read(G,'su'))});
+function cancelFlow(){const p=st.purpose,done=st.cancel;Look.apply(Look.saved());if(cur){hide();done&&done();return}const [m,o]=initialMode();show(m,o)}
+function finish(){
+  const salt=newSalt(),cred={kind:st.kind,salt,hash:hashSecret(st.secret,salt),len:st.kind==='pin'?st.secret.length:0,fails:0,until:0};
+  if(st.purpose==='new'){const id=uid();
+    A.users.push(Object.assign({id,name:st.name,created:Date.now(),owner:A.users.length?0:1,bio:st.bio?1:0},cred));
+    const cards={};TRACK.forEach(t=>cards[t[0]]=st.cards?st.cards[t[0]]:t[2]);
+    try{localStorage.setItem('deadline-u-'+id,JSON.stringify(starter({name:st.name,place:st.place,habits:st.habits||[],cards,look:st.look,water:st.water||8,sleep:st.sleep||8,goals:st.goal?[st.goal]:[]})))}catch(e){}
+    saveA();log('signup','',id);log('unlock',st.kind,id);
+    if(cur){SS.setItem('auth',id);touch();reloadFade()}else enter(id);return}
+  const u=user(st.uid);Object.assign(u,cred);if(st.bio)u.bio=1;saveA();
+  if(st.purpose==='secure'){log('signup','',u.id);log('unlock',st.kind,u.id);enter(u.id)}else{log('cred-change',st.kind,u.id);hide()}
+}
+function ok(id,method){const u=user(id);u.fails=0;u.until=0;saveA();const p=st.purpose,done=st.done;
+  if(p==='verify'){hide();done&&done();return}
+  log('unlock',method,id);
+  if(cur&&cur===id){hide();return}
+  if(cur){SS.setItem('auth',id);touch();reloadFade();return}
+  enter(id)}
+function fail(u,method){u.fails=(u.fails||0)+1;st.buf='';log('fail',method,u.id);
+  if(u.fails%5===0){u.until=Date.now()+30000*2**(u.fails/5-1);log('lockout',String(Math.round((u.until-Date.now())/1000)),u.id)}
+  saveA();const left=5-u.fails%5;st.err=u.until>Date.now()?'':`Wrong ${method==='password'?'password':'PIN'}. ${left} ${left===1?'try':'tries'} before a short lockout.`;render();shake()}
+function startBio(){if(!bioOK())return;const id=st.uid;window.onBio=r=>{if(st.mode!=='login'||st.uid!==id)return;if(r==='ok')ok(id,'fingerprint');else if(r==='fail')log('fail','fingerprint',id)};try{Android.bioAuth()}catch(e){}}
+function key(k){
+  if(st.mode==='login'){const u=user(st.uid);if(u.until>Date.now()||st.buf.length>=u.len)return;st.buf+=k;st.err='';
+    if(st.buf.length===u.len){if(hashSecret(st.buf,u.salt)===u.hash)ok(u.id,'pin');else fail(u,'pin')}else render();return}
+  if(st.mode==='signup'&&st.kind==='pin'){const max=st.step==='set'?6:st.first.length;if(st.buf.length>=max)return;st.buf+=k;st.err='';
+    if(st.step==='confirm'&&st.buf.length===st.first.length){if(st.buf===st.first){st.secret=st.buf;nextStep()}else{st.step='set';st.first='';st.buf='';st.err="Those didn't match. Choose again.";render();shake()}}else render()}
+}
+G.addEventListener('click',e=>{
+  if(introPlaying){skipIntro();return}
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+  if(a==='new')show('signup',{step:'name',purpose:'new'});
+  else if(a==='pick')show('login',{uid:b.dataset.id,purpose:cur?'signin':'signin'});
+  else if(a==='k')key(b.dataset.k);
+  else if(a==='del'){st.buf=st.buf.slice(0,-1);render()}
+  else if(a==='bio')startBio();
+  else if(a==='forgot')show('forgot',{uid:st.uid,purpose:st.purpose});
+  else if(a==='back')show('login',{uid:st.uid,purpose:st.purpose||'signin'});
+  else if(a==='switch')show('pick',{});
+  else if(a==='cancel'){if(st.mode==='signup')prevStep();else if(st.mode==='login'&&st.purpose==='verify'){const c=st.cancel;hide();c&&c()}else if(st.mode==='confirm')hide();else cancelFlow()}
+  else if(a==='kind'){st.kind=b.dataset.v;st.step='set';st.buf='';st.first='';st.err='';render()}
+  else if(a==='next'){
+    if(st.step==='set'){if(st.buf.length<4){st.err='Use at least 4 digits.';render();return}st.first=st.buf;st.step='confirm';st.buf='';st.err='';render()}
+    else if(st.step==='look'){st.look=Look.read(G,'su');nextStep()}
+    else if(st.step==='track'){st.cards={};G.querySelectorAll('[data-t]').forEach(c=>st.cards[c.dataset.t]=c.checked?1:0);nextStep()}
+    else if(st.step==='habits'){st.habits=[...G.querySelectorAll('[data-h]:checked')].map(c=>c.dataset.h);nextStep()}}
+  else if(a==='bioYes'){st.bio=1;nextStep()}else if(a==='bioNo'){st.bio=0;nextStep()}
+  else if(a==='yes'){const f=st.onYes;hide();f&&f()}
 });
+G.addEventListener('change',e=>{if(e.target.id==='gShow'){const p=$('gPw');if(p)p.type=e.target.checked?'text':'password'}});
+G.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;
+  if(f==='login'){const u=user(st.uid),v=$('gPw').value;if(!v)return;if(hashSecret(v,u.salt)===u.hash)ok(u.id,'password');else fail(u,'password')}
+  else if(f==='name'){const n=$('gName').value.trim();if(!n){st.err='Tell us your name.';render();return}st.name=n;st.place=$('gPlace').value.trim();nextStep()}
+  else if(f==='pw'){const v=$('gPw').value;
+    if(st.step==='set'){if(v.length<6){st.err='Use at least 6 characters.';render();return}st.first=v;st.step='confirm';st.err='';render()}
+    else{if(v===st.first){st.secret=v;nextStep()}else{st.step='set';st.first='';st.err="Those didn't match. Choose again.";render()}}}
+  else if(f==='habit'){const v=$('gHabIn').value.trim();if(!v)return;st.habits=[...G.querySelectorAll('[data-h]:checked')].map(c=>c.dataset.h).concat(v);render()}
+  else if(f==='goals'){const w=Math.round(+$('gWater').value),s=+$('gSleep').value;if(!(w>=1&&w<=20)){st.err='Water: 1 to 20 glasses.';render();return}if(!(s>=4&&s<=12)){st.err='Sleep: 4 to 12 hours.';render();return}
+    st.water=w;st.sleep=s;st.goal=$('gGoal').value.trim();nextStep()}
+});
+document.addEventListener('keydown',e=>{if(G.hidden||G.querySelector('input:focus'))return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace'&&st.buf){st.buf=st.buf.slice(0,-1);render()}});
 
-/* dashboard */
-const LOGTXT={unlock:m=>m==='fingerprint'?'Unlocked with fingerprint':'Unlocked with PIN',fail:m=>m==='fingerprint'?'Fingerprint not recognised':'Wrong PIN',lockout:m=>`Locked out for ${m||30} s after 5 wrong tries`,open:()=>'Opened (no lock)','pin-set':()=>'App lock turned on','pin-change':()=>'PIN changed','lock-off':()=>'App lock turned off','bio-on':()=>'Fingerprint unlock turned on','bio-off':()=>'Fingerprint unlock turned off',cleared:()=>'History cleared'};
-const isIn=x=>x.k==='unlock'||x.k==='open',isBad=x=>x.k==='fail'||x.k==='lockout';
-function when(t){const d=new Date(t),td=sod(),dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()),n=Math.round((td-dd)/864e5),hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  return n===0?`Today ${hm}`:n===1?`Yesterday ${hm}`:`${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})} ${hm}`}
-function ago(t){const s=(Date.now()-t)/1000;return s<90?'just now':s<3600?`${Math.round(s/60)} min ago`:s<86400?`${Math.round(s/3600)} h ago`:`${Math.round(s/86400)} d ago`}
-function renderLogins(){
-  const L=S.logins,wk=Date.now()-7*864e5,ins=L.filter(isIn);
-  const prev=ins.length>1?ins[ins.length-2]:null;
-  let run=0;for(let i=0;i<400;i++){const a=new Date(sod().getTime()-i*864e5),b=a.getTime()+864e5;if(ins.some(x=>x.t>=a.getTime()&&x.t<b))run++;else if(i>0)break}
-  $('lockPill').textContent=SEC.on?`Lock on${SEC.bio&&bioOK()?' · PIN + fingerprint':' · PIN'}`:'Lock off';
-  $('tiles').innerHTML=[[prev?ago(prev.t):'–','Previous login'],[L.filter(x=>isIn(x)&&x.t>wk).length,'Logins, last 7 days'],[L.filter(x=>x.k==='fail'&&x.t>wk).length,'Failed tries, last 7 days'],[run,'Days in a row']]
-    .map(t=>`<div class="tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
-  // chart: stacked bars per day (logins at the base, failed on top, 2px gap)
-  const days=[...Array(14)].map((_,i)=>{const a=sod().getTime()-(13-i)*864e5,b=a+864e5;return {d:new Date(a),ok:L.filter(x=>isIn(x)&&x.t>=a&&x.t<b).length,bad:L.filter(x=>x.k==='fail'&&x.t>=a&&x.t<b).length}});
-  const max=Math.max(1,...days.map(d=>d.ok+d.bad)),X0=30,Y0=10,PH=140,BW=26,STEP=(560-X0)/14,y=v=>Y0+PH-v/max*PH;
-  const top=(x,y1,h)=>h<=0?'':`<path d="M${x},${y1+h} V${y1+Math.min(4,h)} Q${x},${y1} ${x+Math.min(4,h)},${y1} H${x+BW-Math.min(4,h)} Q${x+BW},${y1} ${x+BW},${y1+Math.min(4,h)} V${y1+h} Z"`;
-  let g=`<line x1="${X0}" x2="560" y1="${Y0+PH}" y2="${Y0+PH}" stroke="var(--line)"/><text x="0" y="${Y0+8}" font-size="11" fill="var(--mute)">${max}</text><line x1="${X0}" x2="560" y1="${Y0}" y2="${Y0}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
-  days.forEach((d,i)=>{const x=X0+i*STEP+(STEP-BW)/2,hOk=d.ok/max*PH,hBad=d.bad/max*PH,gap=d.ok&&d.bad?2:0;
-    if(d.ok)g+=d.bad?`<rect x="${x}" y="${Y0+PH-hOk}" width="${BW}" height="${hOk}" fill="var(--ink)"/>`:top(x,Y0+PH-hOk,hOk)+` fill="var(--ink)"/>`;
-    if(d.bad)g+=top(x,Y0+PH-hOk-gap-hBad,hBad)+` fill="var(--red)"/>`;
-    const today=i===13;g+=`<text x="${x+BW/2}" y="${Y0+PH+18}" text-anchor="middle" font-size="11" fill="${today?'var(--ink)':'var(--mute)'}" font-weight="${today?800:500}">${i%2&&!today?'':d.d.getDate()}</text>`;
-    g+=`<rect class="hit" data-i="${i}" x="${X0+i*STEP}" y="0" width="${STEP}" height="${Y0+PH+24}"><title>${d.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}: ${d.ok} logins, ${d.bad} failed</title></rect>`});
-  $('lchart').innerHTML=g;$('lchart').onclick=e=>{const r=e.target.closest('[data-i]');if(!r)return;const d=days[+r.dataset.i];
-    $('lread').textContent=`${d.d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}: ${d.ok} login${d.ok===1?'':'s'} · ${d.bad} failed`};
-  // settings
-  $('lockSet').innerHTML=SEC.on?`<p style="margin-top:0">PIN lock is <b>on</b> (${SEC.len} digits).</p>
-      ${bioOK()?`<label class="check plain"><input type="checkbox" id="bioOn"${SEC.bio?' checked':''}><span>Unlock with fingerprint</span></label>`:APP?`<p class="mute">Fingerprint unlock: set up a fingerprint in your phone's settings to use it here.</p>`:''}
-      <label class="fld" style="margin-top:8px"><span>Lock again after leaving the app for</span><select class="in" id="lockAfter">${[[0,'Immediately'],[30,'30 seconds'],[60,'1 minute'],[300,'5 minutes'],[900,'15 minutes']].map(o=>`<option value="${o[0]}"${SEC.after===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
-      <div class="row"><button type="button" class="prim" id="lockNow">Lock now</button><button type="button" id="pinChange">Change PIN</button><button type="button" class="danger" id="lockOff">Turn off</button></div>`
-    :`<p style="margin-top:0">Lock is <b>off</b>. Anyone with your phone can open Deadline.</p><p class="mute">Turn it on to ask for a PIN${bioOK()?' or fingerprint':''} when Deadline opens. Every unlock and failed try then shows up here.</p><button type="button" class="prim" id="lockOn">Turn on app lock</button>`;
-  const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
-  on('lockOn',()=>openPad('setup1',()=>{renderLogins();if(bioOK())sheet({title:'Use your fingerprint too?',body:`<p style="margin-top:0">Unlock Deadline with your fingerprint, and keep the PIN as a backup.</p>`,saveLabel:'Use fingerprint',onSave:()=>{SEC.bio=1;logEvent('bio-on')}})}));
-  on('lockNow',()=>openPad('unlock'));
-  on('pinChange',()=>verify(()=>openPad('setup1',()=>{S.logins[S.logins.length-1].k='pin-change';save();renderLogins()})));
-  on('lockOff',()=>verify(()=>{Object.assign(SEC,{on:0,hash:'',salt:'',bio:0,fails:0,until:0});logEvent('lock-off');syncReminders();renderLogins()}));
-  if($('bioOn'))$('bioOn').onchange=e=>{const v=e.target.checked;e.target.checked=!v;verify(()=>{SEC.bio=v?1:0;logEvent(v?'bio-on':'bio-off');renderLogins()})};
-  if($('lockAfter'))$('lockAfter').onchange=e=>{SEC.after=+e.target.value;save()};
-  // activity
-  const rec=L.slice(-40).reverse();
-  $('loglist').innerHTML=rec.length?rec.map(x=>`<div class="lg"><span class="ic${isBad(x)?' bad':''}" aria-hidden="true">${isBad(x)?'✕':isIn(x)?'✓':'•'}</span><span>${esc((LOGTXT[x.k]||(()=>x.k))(x.m))}</span><span class="mute">${when(x.t)}</span></div>`).join(''):`<div class="empty">No activity yet.</div>`;
-}
-$('clearLog').onclick=()=>verify(()=>{S.logins=[];logEvent('cleared');renderLogins()});
-function renderMeLock(){const wk=Date.now()-7*864e5,L=S.logins;
-  $('meLock').innerHTML=`<p style="margin-top:0">${SEC.on?`Lock <b>on</b>${SEC.bio&&bioOK()?' · PIN + fingerprint':' · PIN'}`:'Lock <b>off</b>'} · ${L.filter(x=>isIn(x)&&x.t>wk).length} logins and ${L.filter(x=>x.k==='fail'&&x.t>wk).length} failed tries this week.</p><a class="prim" href="#logins" style="display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:999px;text-decoration:none">Open dashboard</a>`;
-  $('introOn').checked=!!C.intro}
-$('introOn').onchange=e=>{C.intro=e.target.checked?1:0;save()};
-$('introReplay').onclick=()=>playIntro(true);
+/* ---------- entering the dashboard ---------- */
+function enter(id){cur=id;A.last=id;saveA();try{SS.setItem('auth',id)}catch(e){}touch();
+  try{window.startPlanner(id)}catch(e){console.error(e)}
+  document.querySelectorAll('.view.on .head,.view.on .card').forEach((c,i)=>c.style.setProperty('--i',Math.min(i,9)));
+  html.classList.add('entering');hide();setTimeout(()=>html.classList.remove('entering'),1700)}
 
 /* ---------- intro: red line from the left, D-line from the right, meeting in the middle ---------- */
-function playIntro(force){
-  const box=$('intro');
-  if(!force&&(!C.intro||sessionStorage.getItem('introDone'))){box.hidden=true;return Promise.resolve()}
-  sessionStorage.setItem('introDone','1');
-  box.hidden=false;box.classList.remove('out','word');introPlaying=true;
-  const ink=$('inkD'),red=$('redL'),A=440,T=ink.getTotalLength(),PD=T-A,U=122;
+let anims=[],introDone=null;
+function lines(final){const ink=$('inkD'),red=$('redL'),A0=440,T=ink.getTotalLength(),PD=T-A0,U=122;
   ink.style.strokeDasharray=`${PD} ${T+PD}`;red.style.strokeDasharray=`${U} 2000`;
-  // phase 1 (0-47%): both lines glide in and meet at the centre; phase 2: the right-hand line curls into the D
-  // while the red line settles underneath it.
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,dur=reduce?1:1600;
-  const opts={duration:dur,easing:'linear',fill:'forwards'},IN='cubic-bezier(.22,.75,.3,1)',CURL='cubic-bezier(.55,0,.25,1)';
-  const a1=ink.animate([{strokeDashoffset:PD,easing:IN},{strokeDashoffset:PD-A,offset:.47,easing:CURL},{strokeDashoffset:-A}],opts);
+  if(final){anims.forEach(a=>a.cancel());ink.style.strokeDashoffset=-A0;red.style.strokeDashoffset=-380;return null}
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,opts={duration:reduce?1:1600,easing:'linear',fill:'forwards'},IN='cubic-bezier(.22,.75,.3,1)',CURL='cubic-bezier(.55,0,.25,1)';
   ink.style.strokeDashoffset=PD;red.style.strokeDashoffset=U;
-  red.animate([{strokeDashoffset:U,easing:IN},{strokeDashoffset:U-440,offset:.47,easing:CURL},{strokeDashoffset:-380}],opts);
-  return new Promise(res=>{
-    let done=false;const finish=()=>{if(done)return;done=true;box.classList.add('out');setTimeout(()=>{box.hidden=true;introPlaying=false;
-      if(pad.mode==='unlock'&&SEC.bio&&bioOK())startBio();res()},360)};
-    const t1=setTimeout(()=>box.classList.add('word'),reduce?0:1350),t2=setTimeout(finish,reduce?900:2500);
-    box.onclick=()=>{clearTimeout(t1);clearTimeout(t2);a1.finish();finish()};
-  });
-}
+  anims=[ink.animate([{strokeDashoffset:PD,easing:IN},{strokeDashoffset:PD-A0,offset:.47,easing:CURL},{strokeDashoffset:-A0}],opts),
+         red.animate([{strokeDashoffset:U,easing:IN},{strokeDashoffset:U-440,offset:.47,easing:CURL},{strokeDashoffset:-380}],opts)];
+  return reduce}
+function playIntro(){return new Promise(res=>{introPlaying=true;G.hidden=false;html.classList.add('gated');G.classList.remove('settled','word','leaving');
+  const reduce=lines(false);const t1=setTimeout(()=>G.classList.add('word'),reduce?0:1350),t2=setTimeout(end,reduce?700:2150);
+  function end(){if(!introPlaying)return;clearTimeout(t1);clearTimeout(t2);anims.forEach(a=>a.finish());G.classList.add('word');introPlaying=false;res()}
+  introDone=end})}
+function skipIntro(){if(introDone)introDone()}
 
-function renderAll(){renderHeader();renderTimeline();renderHabits();renderWorkout();gauge();water();counter();renderWeekStrip();applyCards();renderWeek();renderGoals();renderMe();renderDeadlines();renderReminders();renderMeLock();if(location.hash==='#logins')renderLogins()}
-save();renderAll();show();playIntro();sessionStart();syncReminders();
+/* ---------- auto-lock ---------- */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){touch();if(cur&&A.after===0&&G.hidden)show('login',{uid:cur,purpose:'unlock'});return}
+  const gone=Date.now()-(+SS.getItem('seen')||0);
+  if(cur){if(G.hidden&&gone>=A.after*1000)show('login',{uid:cur,purpose:'unlock'});
+    else if(!G.hidden&&st.mode==='login'){const u=user(st.uid);if(u&&u.bio&&bioOK())startBio()}}
+  touch()});
+setInterval(()=>{if(cur&&!document.hidden&&G.hidden)touch()},15000);
+addEventListener('pagehide',touch);
+
+function initialMode(){const pend=A.users.find(u=>!u.hash);
+  if(pend)return ['signup',{step:'kind',purpose:'secure',uid:pend.id,name:pend.name}];
+  if(!A.users.length)return ['welcome',{}];
+  if(A.users.length===1)return ['login',{uid:A.users[0].id,purpose:'signin'}];
+  return ['pick',{}]}
+function boot(){
+  const s=SS.getItem('auth'),seen=+SS.getItem('seen')||0;
+  if(s&&user(s)&&user(s).hash&&Date.now()-seen<Math.max(A.after*1000,8000)){G.classList.add('instant','settled','word');lines(true);enter(s);requestAnimationFrame(()=>G.classList.remove('instant'));return}
+  try{SS.removeItem('auth')}catch(e){}
+  const [m,o]=initialMode();
+  if(A.intro&&!SS.getItem('introDone')){try{SS.setItem('introDone','1')}catch(e){}playIntro().then(()=>setTimeout(()=>show(m,o),120))}
+  else{G.classList.add('instant','word');lines(true);show(m,o);requestAnimationFrame(()=>requestAnimationFrame(()=>G.classList.remove('instant')))}
 }
+function removeAccount(id){const u=user(id);if(!u)return;A.users=A.users.filter(x=>x!==u);A.logins=A.logins.filter(x=>x.u!==id);
+  if(u.owner&&A.users.length)A.users.slice().sort((a,b)=>a.created-b.created)[0].owner=1;
+  if(u.bio)u.bio=0;try{localStorage.removeItem('deadline-u-'+id)}catch(e){}
+  if(APP){try{Android.syncUser(id,'[]')}catch(e){}}saveA()}
+const verify=(fn,cancel)=>show('login',{uid:cur,purpose:'verify',done:fn,cancel});
+const confirmBox=(title,text,yes,onYes)=>show('confirm',{title,text,yes,onYes});
+
+return {
+  boot,bioOK,initials,APP,
+  get cur(){return cur},
+  user:()=>{const u=user(cur);return u?{id:u.id,name:u.name,kind:u.kind,len:u.len,bio:!!u.bio,owner:!!u.owner}:null},
+  users:()=>A.users.map(u=>({id:u.id,name:u.name,owner:!!u.owner,bio:!!u.bio,me:u.id===cur})),
+  multi:()=>A.users.length>1,
+  logins:()=>A.logins.filter(x=>x.u===cur),
+  bioOwner:()=>{const b=bioUser();return b?{id:b.id,name:b.name}:null},
+  get after(){return A.after},set after(v){A.after=v;saveA()},
+  get intro(){return A.intro},set intro(v){A.intro=v?1:0;saveA()},
+  rename:n=>{const u=user(cur);if(u&&n){u.name=n;saveA()}},
+  lock:()=>show('login',{uid:cur,purpose:'unlock'}),
+  signOut:()=>{log('signout','',cur);try{SS.removeItem('auth')}catch(e){}reloadFade()},
+  verify,
+  changeCred:()=>verify(()=>show('signup',{step:'kind',purpose:'change',uid:cur,name:user(cur).name})),
+  addAccount:()=>show('signup',{step:'name',purpose:'new'}),
+  setBio:(on,cb)=>verify(()=>{const b=bioUser();if(on&&b&&b.id!==cur){cb&&cb('taken');return}user(cur).bio=on?1:0;saveA();log(on?'bio-on':'bio-off','',cur);cb&&cb('ok')},()=>cb&&cb('cancel')),
+  clearLog:()=>verify(()=>{A.logins=A.logins.filter(x=>x.u!==cur);saveA();log('cleared','',cur)}),
+  deleteSelf:()=>verify(()=>setTimeout(()=>confirmBox('Delete your account?','This removes your account and everything in your planner from this phone. It can\'t be undone.','Delete my account',()=>{removeAccount(cur);try{SS.removeItem('auth')}catch(e){}reloadFade()}),600)),
+  removeUser:id=>{const u=user(id),me=user(cur);if(!u||!me||!me.owner||id===cur)return;
+    verify(()=>setTimeout(()=>confirmBox(`Remove ${u.name}?`,`This deletes ${esc(u.name)}'s account and all their planner data from this phone. You can't see their data, and it can't be undone.`,'Remove account',()=>{removeAccount(id);window.onAuthChange&&window.onAuthChange()}),600))},
+  replayIntro:()=>{G.classList.remove('instant');playIntro().then(()=>setTimeout(()=>{G.classList.add('leaving');html.classList.remove('gated');setTimeout(()=>{G.hidden=true;G.classList.add('settled')},560)},500))},
+};
+})();
+Auth.boot();
 </script>
 </body>
 </html>

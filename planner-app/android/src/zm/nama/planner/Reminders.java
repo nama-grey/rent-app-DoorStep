@@ -22,7 +22,8 @@ import org.json.JSONObject;
 final class Reminders {
     static final String ACTION_FIRE = "zm.nama.planner.REMINDER";
     private static final String PREFS = "deadline";
-    private static final String KEY = "reminders";
+    private static final String LEGACY = "reminders";
+    private static final String USER = "r:";
     private static final String CHANNEL = "reminders";
 
     private Reminders() {}
@@ -31,14 +32,23 @@ final class Reminders {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    static synchronized void sync(Context c, String json) {
+    /** Replaces one account's reminders. Each account on the phone keeps its own list. */
+    static synchronized void syncUser(Context c, String uid, String json) {
+        if (uid == null || !uid.matches("[a-z0-9]{1,40}")) return;
         try {
             new JSONArray(json); // reject anything malformed before touching existing alarms
         } catch (JSONException e) {
             return;
         }
-        cancelAll(c, prefs(c).getString(KEY, "[]"));
-        prefs(c).edit().putString(KEY, json).apply();
+        SharedPreferences p = prefs(c);
+        // Lists from before accounts existed (one shared list) are cancelled and dropped.
+        if (p.contains(LEGACY)) {
+            cancelAll(c, p.getString(LEGACY, "[]"));
+            p.edit().remove(LEGACY).apply();
+        }
+        cancelAll(c, p.getString(USER + uid, "[]"));
+        if ("[]".equals(json)) p.edit().remove(USER + uid).apply();
+        else p.edit().putString(USER + uid, json).apply();
         scheduleAll(c);
     }
 
@@ -47,15 +57,19 @@ final class Reminders {
         if (am == null) return;
         boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
         long now = System.currentTimeMillis();
-        JSONArray a = parse(prefs(c).getString(KEY, "[]"));
-        for (int i = 0; i < a.length(); i++) {
-            JSONObject o = a.optJSONObject(i);
-            if (o == null) continue;
-            long at = o.optLong("at");
-            if (at <= now) continue;
-            PendingIntent pi = fireIntent(c, o.optInt("id"), o);
-            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        SharedPreferences p = prefs(c);
+        for (String k : p.getAll().keySet()) {
+            if (!k.startsWith(USER) && !k.equals(LEGACY)) continue;
+            JSONArray a = parse(p.getString(k, "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                long at = o.optLong("at");
+                if (at <= now) continue;
+                PendingIntent pi = fireIntent(c, o.optInt("id"), o);
+                if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            }
         }
     }
 

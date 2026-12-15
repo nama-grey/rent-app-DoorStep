@@ -105,6 +105,37 @@ public class MainActivity extends Activity {
         if (code == ASK_NOTIF) notifyPermissionChanged();
     }
 
+    /** Set by the page when an account picks its own light/dark mode and colours. */
+    static final class Bars implements Runnable {
+        private final MainActivity a;
+        private final boolean dark;
+        private final int color;
+
+        Bars(MainActivity a, boolean dark, int color) {
+            this.a = a;
+            this.dark = dark;
+            this.color = color;
+        }
+
+        @Override
+        public void run() {
+            a.setBars(dark, color);
+        }
+    }
+
+    void setBars(boolean dark, int color) {
+        Window w = getWindow();
+        w.setStatusBarColor(color);
+        w.setNavigationBarColor(color);
+        web.setBackgroundColor(color);
+        int f = 0;
+        if (!dark) {
+            f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= 26) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        w.getDecorView().setSystemUiVisibility(f);
+    }
+
     /** Dark status/nav bar icons on the light theme, light icons on the dark theme. */
     private void applyBarIcons() {
         boolean night = isNight(getResources().getConfiguration());

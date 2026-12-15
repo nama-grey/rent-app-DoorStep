@@ -20,8 +20,20 @@ final class AppBridge {
     }
 
     @JavascriptInterface
-    public void sync(String json) {
-        Reminders.sync(act.getApplicationContext(), json);
+    public void syncUser(String uid, String json) {
+        Reminders.syncUser(act.getApplicationContext(), uid, json);
+    }
+
+    /** The signed-in account's colour scheme: match the status and navigation bars to it. */
+    @JavascriptInterface
+    public void bars(boolean dark, String bg) {
+        int color;
+        try {
+            color = android.graphics.Color.parseColor(bg);
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+        act.runOnUiThread(new MainActivity.Bars(act, dark, color));
     }
 
     /** "granted", "ask" (can show the system prompt) or "blocked" (user must use settings). */
