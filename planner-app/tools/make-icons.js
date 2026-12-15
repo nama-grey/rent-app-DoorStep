@@ -1,4 +1,4 @@
-// Renders the launcher icons from the planner's "N" logo using the bundled Manrope font.
+// Renders the launcher icons from the planner's "D" logo using the bundled Manrope font.
 // Usage: node tools/make-icons.js   (needs Playwright)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -19,7 +19,7 @@ const shots = [
   const p = await b.newPage({ deviceScaleFactor: 1 });
   for (const [cls, out, size] of shots) {
     await p.setViewportSize({ width: size, height: size });
-    await p.setContent(`<style>${css}</style><div class="${cls}">${cls === 'bg' ? '' : 'N'}</div>`);
+    await p.setContent(`<style>${css}</style><div class="${cls}">${cls === 'bg' ? '' : 'D'}</div>`);
     await p.evaluate(() => document.fonts.ready);
     const file = path.join(root, 'res', out);
     fs.mkdirSync(path.dirname(file), { recursive: true });

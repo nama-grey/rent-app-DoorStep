@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds a signed APK of the planner without Gradle.
+# Builds a signed APK of Deadline without Gradle.
 # Needs: JDK 17+, and an Android SDK with platforms;android-34 and build-tools;34.0.0.
 #   ANDROID_SDK=/path/to/sdk ./build-apk.sh
 set -euo pipefail
@@ -28,6 +28,6 @@ if [ ! -f "$KS" ]; then
     -alias planner -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=2027 Planner" >/dev/null 2>&1
 fi
 "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:${KS_PASS:-planner2027}" --ks-key-alias planner \
-  --out dist/2027-planner.apk "$OUT/aligned.apk"
-"$BT/apksigner" verify --verbose dist/2027-planner.apk | head -4
-echo "Built $(pwd)/dist/2027-planner.apk"
+  --out dist/deadline.apk "$OUT/aligned.apk"
+"$BT/apksigner" verify --verbose dist/deadline.apk | head -4
+echo "Built $(pwd)/dist/deadline.apk"

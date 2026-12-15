@@ -1,16 +1,27 @@
-# 2027 Planner — Android app
+# Deadline — Android app
 
-The "Nama's 2027 planner" artifact packaged as an installable Android app.
+A planner and habit tracker (started from the "Nama's 2027 planner" artifact), packaged as an installable Android app.
 It works fully offline; everything you tick or type is stored on the phone.
 
 ## Install
 
-1. Copy `dist/2027-planner.apk` to your phone (or download it there).
+1. Copy `dist/deadline.apk` to your phone (or download it there).
 2. Open it. Android will ask you to allow installs from that app (Files, Chrome, WhatsApp…) — allow it.
-3. Tap **Install**, then open **2027 Planner** from the home screen.
+3. Tap **Install**, then open **Deadline** from the home screen.
 
 Needs Android 7.0 or newer. Play Protect may warn that it's from an unknown developer;
 that's normal for an app that isn't on the Play Store.
+
+## What you can edit
+
+Everything on the Today screen is editable from the app; tap **Edit** on a card or ✎ on an item.
+
+- **Schedule**: repeating events (name, type, start/end, days). Add, change or delete from Today or My week.
+- **Tasks**: one-off items for today, with an optional time.
+- **Habits, workouts by day, sleep goal, water goal, the +/− counter, medal threshold**.
+- **Goals**: add, tick, edit text and area, delete.
+- **Me**: name, place, rhythm and free-time lists.
+- **Hide cards** you don't use: "Hide this card" in its editor, or Me → Today screen.
 
 ## How it's built
 
